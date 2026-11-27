@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function ShippingPolicyPage() {
-  const settings = getSettings();
+export default async function ShippingPolicyPage() {
+  const settings = await getSettings();
   return (
     <div className="max-w-3xl mx-auto px-4 py-14 sm:py-20 space-y-5">
       <p className="text-[11px] tracking-[0.24em] uppercase text-[#A39482]">Policies</p>

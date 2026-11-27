@@ -46,7 +46,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = COLLECTION_META[slug];
   if (!meta) notFound();
-  const products = getProducts();
+  const products = await getProducts();
   return (
     <ShopCatalog
       initialProducts={products}

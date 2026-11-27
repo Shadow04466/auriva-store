@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminAnalyticsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin");
-  const analytics = getAdminAnalytics();
+  const analytics = await getAdminAnalytics();
 
   return (
     <AdminShell>

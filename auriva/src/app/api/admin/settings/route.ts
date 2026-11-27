@@ -3,10 +3,10 @@ import { getAdminAnalytics, getSettings, updateSettings } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
 
 export async function GET() {
-  const settings = getSettings();
+  const settings = await getSettings();
   const isAdmin = await isAdminAuthenticated();
   if (isAdmin) {
-    return NextResponse.json({ settings, analytics: getAdminAnalytics() });
+    return NextResponse.json({ settings, analytics: await getAdminAnalytics() });
   }
   return NextResponse.json({ settings });
 }
@@ -27,6 +27,6 @@ export async function PATCH(req: NextRequest) {
   if (body.free_shipping_threshold_pkr !== undefined) mapped.free_shipping_threshold_pkr = String(body.free_shipping_threshold_pkr);
   if (body.return_policy_text !== undefined) mapped.return_policy_text = String(body.return_policy_text);
   if (body.shipping_policy_text !== undefined) mapped.shipping_policy_text = String(body.shipping_policy_text);
-  const settings = updateSettings(mapped);
+  const settings = await updateSettings(mapped);
   return NextResponse.json({ settings });
 }

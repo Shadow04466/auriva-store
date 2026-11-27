@@ -17,8 +17,8 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 
 export default async function AdminDashboardPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin");
-  const analytics = getAdminAnalytics();
-  const recentOrders = getOrders().slice(0, 10);
+  const analytics = await getAdminAnalytics();
+  const recentOrders = (await getOrders()).slice(0, 10);
 
   return (
     <AdminShell>

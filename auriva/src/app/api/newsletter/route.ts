@@ -6,7 +6,7 @@ export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ subscribers: getNewsletterSubscribers() });
+  return NextResponse.json({ subscribers: await getNewsletterSubscribers() });
 }
 
 export async function POST(req: NextRequest) {
@@ -14,6 +14,6 @@ export async function POST(req: NextRequest) {
   if (!email || !String(email).includes("@")) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
-  addNewsletterSubscriber(String(email));
+  await addNewsletterSubscriber(String(email));
   return NextResponse.json({ ok: true, message: "Welcome to the AURIVA Circle." });
 }

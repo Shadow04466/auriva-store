@@ -65,21 +65,21 @@ export function buildCodConfirmationPayload(order: {
   };
 }
 
-export function handleWhatsAppIncoming({
+export async function handleWhatsAppIncoming({
   text = "",
   buttonId = "",
 }: {
   text?: string;
   buttonId?: string;
-}): string {
+}): Promise<string> {
   const raw = (buttonId || text).trim();
   const input = raw.toLowerCase();
 
   if (input.startsWith("confirm_")) {
     const orderNumber = raw.slice("confirm_".length);
-    const order = getOrderByNumber(orderNumber);
+    const order = await getOrderByNumber(orderNumber);
     if (order) {
-      updateOrderStatus(order.id, "Confirmed");
+      await updateOrderStatus(order.id, "Confirmed");
       return `Shukriya! Aap ka order *${order.order_number}* confirm ho gaya hai. Quality check aur AURIVA packaging ke baad jald dispatch kar diya jayega.`;
     }
     return `Order *${orderNumber}* record mein nahi mila.`;
@@ -87,16 +87,16 @@ export function handleWhatsAppIncoming({
 
   if (input.startsWith("cancel_")) {
     const orderNumber = raw.slice("cancel_".length);
-    const order = getOrderByNumber(orderNumber);
+    const order = await getOrderByNumber(orderNumber);
     if (order) {
-      updateOrderStatus(order.id, "Cancelled");
+      await updateOrderStatus(order.id, "Cancelled");
       return `Aap ka order *${order.order_number}* cancel kar diya gaya hai. Kisi bhi madad ke liye yahan message karein.`;
     }
     return `Order *${orderNumber}* record mein nahi mila.`;
   }
 
   if (input === "1" || input.includes("collection") || input.includes("catalog") || input.includes("suit")) {
-    const products = getProducts().filter((p) => p.stock > 0).slice(0, 6);
+    const products = (await getProducts()).filter((p) => p.stock > 0).slice(0, 6);
     const lines = ["*AURIVA Latest Unstitched Collection:*", ""];
     for (const p of products) {
       const price = p.discount_price_pkr ?? p.price_pkr;

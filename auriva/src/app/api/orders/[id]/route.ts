@@ -9,7 +9,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   const { id } = await params;
   const body = await req.json();
-  const updated = updateOrderStatus(Number(id), body.status as OrderStatus);
+  const updated = await updateOrderStatus(Number(id), body.status as OrderStatus);
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ order: updated });
 }

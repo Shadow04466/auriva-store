@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const phone = sp.get("phone");
 
   if (orderNumber) {
-    const order = getOrderByNumber(orderNumber);
+    const order = await getOrderByNumber(orderNumber);
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
     if (phone && !order.phone.replace(/\D/g, "").endsWith(phone.replace(/\D/g, "").slice(-10))) {
       return NextResponse.json({ error: "Phone number does not match this order." }, { status: 403 });
@@ -18,13 +18,13 @@ export async function GET(req: NextRequest) {
   }
 
   if (phone) {
-    return NextResponse.json({ orders: getOrdersByPhone(phone) });
+    return NextResponse.json({ orders: await getOrdersByPhone(phone) });
   }
 
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ orders: getOrders() });
+  return NextResponse.json({ orders: await getOrders() });
 }
 
 export async function POST(req: NextRequest) {
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     if (!body.customer_name || !body.phone || !body.city || !body.address) {
       return NextResponse.json({ error: "Please complete all required shipping fields." }, { status: 400 });
     }
-    const order = createOrder(body);
+    const order = await createOrder(body);
     await sendWhatsAppPayload(buildCodConfirmationPayload(order)).catch((e) =>
       console.error("WhatsApp COD notify failed:", e)
     );

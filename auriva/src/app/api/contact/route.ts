@@ -6,6 +6,6 @@ export async function POST(req: NextRequest) {
   if (!body.name || !body.message) {
     return NextResponse.json({ error: "Name and message are required." }, { status: 400 });
   }
-  addContactMessage(body);
+  await addContactMessage(body);
   return NextResponse.json({ ok: true, message: "Thank you. Our team will respond shortly." });
 }

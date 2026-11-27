@@ -1,6 +1,7 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { createClient, type Client, type InValue } from "@libsql/client";
 import type {
   Category,
   Coupon,
@@ -13,27 +14,50 @@ import type {
   StoreSettings,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "auriva.db");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "auriva-data")
+  : path.join(process.cwd(), "data");
 
-let dbInstance: DatabaseSync | null = null;
+let clientInstance: Client | null = null;
+let initPromise: Promise<void> | null = null;
 
-function getDb(): DatabaseSync {
-  if (dbInstance) return dbInstance;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function getClient(): Client {
+  if (clientInstance) return clientInstance;
+  const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+  const tursoToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+  if (tursoUrl) {
+    clientInstance = createClient({
+      url: tursoUrl,
+      authToken: tursoToken || undefined,
+    });
+  } else {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const dbFile = path.join(DATA_DIR, "auriva.db").replace(/\\/g, "/");
+    clientInstance = createClient({ url: `file:${dbFile}` });
   }
-  const db = new DatabaseSync(DB_PATH);
-  db.exec("PRAGMA journal_mode = WAL;");
-  db.exec("PRAGMA foreign_keys = ON;");
-  initSchema(db);
-  seedIfEmpty(db);
-  dbInstance = db;
+  return clientInstance;
+}
+
+async function ensureDb(): Promise<Client> {
+  const db = getClient();
+  if (!initPromise) {
+    initPromise = (async () => {
+      await initSchema(db);
+      await seedIfEmpty(db);
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  await initPromise;
   return db;
 }
 
-function initSchema(db: DatabaseSync) {
-  db.exec(`
+async function initSchema(db: Client) {
+  await db.executeMultiple(`
     CREATE TABLE IF NOT EXISTS categories (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -156,13 +180,10 @@ function initSchema(db: DatabaseSync) {
   `);
 }
 
-function seedIfEmpty(db: DatabaseSync) {
-  const catCount = db.prepare("SELECT COUNT(*) as c FROM categories").get() as { c: number };
-  if (catCount.c === 0) {
-    const insertCat = db.prepare(
-      "INSERT INTO categories (name, slug, description, image_url, sort_order) VALUES (?, ?, ?, ?, ?)"
-    );
-    const cats = [
+async function seedIfEmpty(db: Client) {
+  const catRes = await db.execute("SELECT COUNT(*) as c FROM categories");
+  if (Number(catRes.rows[0]?.c || 0) === 0) {
+    const cats: InValue[][] = [
       ["3 Piece Suits", "3-piece", "Complete unstitched 3-piece ensembles with shirt, trouser, and dupatta.", "/images/cat-3piece.svg", 1],
       ["2 Piece Suits", "2-piece", "Effortless everyday unstitched 2-piece shirt and trouser pairings.", "/images/cat-2piece.svg", 2],
       ["Lawn Collection", "lawn", "Breathable, finely woven Pakistani lawn tailored for warm seasons.", "/images/cat-lawn.svg", 3],
@@ -170,22 +191,17 @@ function seedIfEmpty(db: DatabaseSync) {
       ["New Arrivals", "new-arrivals", "Latest seasonal drops curated for modern elegance.", "/images/cat-new.svg", 5],
       ["Best Sellers", "best-sellers", "Our most sought-after unstitched designs across Pakistan.", "/images/cat-best.svg", 6],
     ];
-    for (const c of cats) insertCat.run(...c);
+    for (const c of cats) {
+      await db.execute({
+        sql: "INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order) VALUES (?, ?, ?, ?, ?)",
+        args: c,
+      });
+    }
   }
 
-  const prodCount = db.prepare("SELECT COUNT(*) as c FROM products").get() as { c: number };
-  if (prodCount.c === 0) {
-    const insertProd = db.prepare(`
-      INSERT INTO products (
-        slug, product_code, name, category_slug, collection_tag, suit_type, season, color,
-        price_pkr, discount_price_pkr, stock, description,
-        shirt_fabric, shirt_dimensions, trouser_fabric, dupatta_fabric,
-        embroidery_details, print_details, images_json,
-        is_new_arrival, is_best_seller, is_featured
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    const seedProducts = [
+  const prodRes = await db.execute("SELECT COUNT(*) as c FROM products");
+  if (Number(prodRes.rows[0]?.c || 0) === 0) {
+    const seedProducts: InValue[][] = [
       [
         "mahoor-ivory-embroidered-lawn-3pc",
         "AUR-3P-101",
@@ -206,9 +222,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Tonal neckline and daman thread embroidery",
         "Subtle botanical motif print",
         JSON.stringify(["/images/prod-mahoor-1.svg", "/images/prod-mahoor-2.svg"]),
-        1,
-        1,
-        1,
+        1, 1, 1,
       ],
       [
         "zoya-champagne-jacquard-3pc",
@@ -230,9 +244,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Delicate embroidered organza border patti",
         "Tone-on-tone geometric jacquard weave",
         JSON.stringify(["/images/prod-zoya-1.svg", "/images/prod-zoya-2.svg"]),
-        1,
-        1,
-        1,
+        1, 1, 1,
       ],
       [
         "mehr-sage-printed-lawn-3pc",
@@ -254,9 +266,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Unembroidered — clean printed finish",
         "Hand-inspired Mughal floral border print",
         JSON.stringify(["/images/prod-mehr-1.svg", "/images/prod-mehr-2.svg"]),
-        1,
-        0,
-        1,
+        1, 0, 1,
       ],
       [
         "noor-espresso-cotton-2pc",
@@ -278,9 +288,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Minimal tonal sleeve motif",
         "Fine micro-geometric print",
         JSON.stringify(["/images/prod-noor-1.svg", "/images/prod-noor-2.svg"]),
-        1,
-        1,
-        1,
+        1, 1, 1,
       ],
       [
         "ayra-taupe-festive-chiffon-3pc",
@@ -302,9 +310,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Resham and subtle antique zari work on front & sleeves",
         "Solid dyed base with embroidered motifs",
         JSON.stringify(["/images/prod-ayra-1.svg", "/images/prod-ayra-2.svg"]),
-        0,
-        1,
-        1,
+        0, 1, 1,
       ],
       [
         "sana-cream-linen-2pc",
@@ -326,9 +332,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Unembroidered",
         "Soft paisley and architectural border print",
         JSON.stringify(["/images/prod-sana-1.svg", "/images/prod-sana-2.svg"]),
-        0,
-        0,
-        0,
+        0, 0, 0,
       ],
       [
         "hira-sand-embroidered-cambric-3pc",
@@ -350,9 +354,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "Geometric neckline & sleeve embroidery",
         "Abstract heritage stripe print on dupatta",
         JSON.stringify(["/images/prod-hira-1.svg", "/images/prod-hira-2.svg"]),
-        1,
-        0,
-        0,
+        1, 0, 0,
       ],
       [
         "farah-ivory-silk-blend-3pc",
@@ -374,36 +376,49 @@ function seedIfEmpty(db: DatabaseSync) {
         "Subtle champagne threadwork on front panel",
         "Minimalist woven border",
         JSON.stringify(["/images/prod-farah-1.svg", "/images/prod-farah-2.svg"]),
-        0,
-        1,
-        1,
+        0, 1, 1,
       ],
     ];
-    for (const p of seedProducts) insertProd.run(...p);
+    for (const p of seedProducts) {
+      await db.execute({
+        sql: `INSERT OR IGNORE INTO products (
+          slug, product_code, name, category_slug, collection_tag, suit_type, season, color,
+          price_pkr, discount_price_pkr, stock, description,
+          shirt_fabric, shirt_dimensions, trouser_fabric, dupatta_fabric,
+          embroidery_details, print_details, images_json,
+          is_new_arrival, is_best_seller, is_featured
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: p,
+      });
+    }
   }
 
-  const faqCount = db.prepare("SELECT COUNT(*) as c FROM faqs").get() as { c: number };
-  if (faqCount.c === 0) {
-    const insertFaq = db.prepare("INSERT INTO faqs (question, answer, sort_order) VALUES (?, ?, ?)");
+  const faqRes = await db.execute("SELECT COUNT(*) as c FROM faqs");
+  if (Number(faqRes.rows[0]?.c || 0) === 0) {
     const faqs = [
       ["Are all AURIVA outfits unstitched?", "Yes, AURIVA specializes in premium unstitched 2-piece and 3-piece women's suits so you can tailor each ensemble to your exact fit."],
       ["How long does delivery take across Pakistan?", "Orders are dispatched after quality inspection. Delivery typically takes 2–4 working days in Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi, and 3–5 working days nationwide."],
       ["What payment methods are accepted?", "We offer Cash on Delivery (COD) across Pakistan, along with Bank Transfer, Easypaisa, and JazzCash."],
       ["What is your return and exchange policy?", "Unopened, unused unstitched fabric in its original packaging can be exchanged or returned within 7 days of delivery."],
     ];
-    faqs.forEach((f, i) => insertFaq.run(f[0], f[1], i + 1));
+    for (let i = 0; i < faqs.length; i += 1) {
+      await db.execute({
+        sql: "INSERT INTO faqs (question, answer, sort_order) VALUES (?, ?, ?)",
+        args: [faqs[i][0], faqs[i][1], i + 1],
+      });
+    }
   }
 
-  const couponCount = db.prepare("SELECT COUNT(*) as c FROM coupons").get() as { c: number };
-  if (couponCount.c === 0) {
-    db.prepare(
-      "INSERT INTO coupons (code, discount_type, discount_value, min_order_pkr, active) VALUES (?, ?, ?, ?, ?)"
-    ).run("AURIVA10", "percent", 10, 3000, 1);
+  const couponRes = await db.execute("SELECT COUNT(*) as c FROM coupons");
+  if (Number(couponRes.rows[0]?.c || 0) === 0) {
+    await db.execute({
+      sql: "INSERT OR IGNORE INTO coupons (code, discount_type, discount_value, min_order_pkr, active) VALUES (?, ?, ?, ?, ?)",
+      args: ["AURIVA10", "percent", 10, 3000, 1],
+    });
   }
 
-  const settingCount = db.prepare("SELECT COUNT(*) as c FROM settings").get() as { c: number };
-  if (settingCount.c === 0) {
-    const insertSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
+  const settingRes = await db.execute("SELECT COUNT(*) as c FROM settings");
+  if (Number(settingRes.rows[0]?.c || 0) === 0) {
     const defaults: Record<string, string> = {
       announcement_text: "Complimentary Delivery on Orders Above PKR 6,000",
       announcement_enabled: "true",
@@ -433,7 +448,7 @@ function seedIfEmpty(db: DatabaseSync) {
         "AURIVA delivers nationwide across Pakistan, including Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, and all major cities. Standard delivery takes 2–4 working days for major hubs and 3–5 working days for other cities. Orders above PKR 6,000 qualify for complimentary shipping.",
     };
     for (const [k, v] of Object.entries(defaults)) {
-      insertSetting.run(k, v);
+      await db.execute({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args: [k, v] });
     }
   }
 }
@@ -467,12 +482,13 @@ function mapProduct(row: Record<string, unknown>): Product {
   };
 }
 
-export function getCategories(): Category[] {
-  const db = getDb();
-  return db.prepare("SELECT * FROM categories ORDER BY sort_order ASC, id ASC").all() as unknown as Category[];
+export async function getCategories(): Promise<Category[]> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT * FROM categories ORDER BY sort_order ASC, id ASC");
+  return res.rows as unknown as Category[];
 }
 
-export function getProducts(filters?: {
+export async function getProducts(filters?: {
   category?: string;
   suitType?: string;
   search?: string;
@@ -481,10 +497,10 @@ export function getProducts(filters?: {
   sort?: string;
   onlyNew?: boolean;
   onlyBest?: boolean;
-}): Product[] {
-  const db = getDb();
-  const rows = db.prepare("SELECT * FROM products ORDER BY id DESC").all() as unknown as Record<string, unknown>[];
-  let list = rows.map(mapProduct);
+}): Promise<Product[]> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT * FROM products ORDER BY id DESC");
+  let list = (res.rows as unknown as Record<string, unknown>[]).map(mapProduct);
 
   if (filters?.onlyNew) list = list.filter((p) => p.is_new_arrival);
   if (filters?.onlyBest) list = list.filter((p) => p.is_best_seller);
@@ -522,25 +538,24 @@ export function getProducts(filters?: {
   return list;
 }
 
-export function getProductBySlug(slug: string): Product | null {
-  const db = getDb();
-  const row = db.prepare("SELECT * FROM products WHERE slug = ?").get(slug) as Record<string, unknown> | undefined;
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "SELECT * FROM products WHERE slug = ?", args: [slug] });
+  const row = res.rows[0] as unknown as Record<string, unknown> | undefined;
   return row ? mapProduct(row) : null;
 }
 
-export function createProduct(input: Omit<Product, "id" | "created_at">): Product {
-  const db = getDb();
-  const res = db
-    .prepare(`
-      INSERT INTO products (
-        slug, product_code, name, category_slug, collection_tag, suit_type, season, color,
-        price_pkr, discount_price_pkr, stock, description,
-        shirt_fabric, shirt_dimensions, trouser_fabric, dupatta_fabric,
-        embroidery_details, print_details, images_json,
-        is_new_arrival, is_best_seller, is_featured
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    .run(
+export async function createProduct(input: Omit<Product, "id" | "created_at">): Promise<Product> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `INSERT INTO products (
+      slug, product_code, name, category_slug, collection_tag, suit_type, season, color,
+      price_pkr, discount_price_pkr, stock, description,
+      shirt_fabric, shirt_dimensions, trouser_fabric, dupatta_fabric,
+      embroidery_details, print_details, images_json,
+      is_new_arrival, is_best_seller, is_featured
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [
       input.slug,
       input.product_code,
       input.name,
@@ -562,67 +577,72 @@ export function createProduct(input: Omit<Product, "id" | "created_at">): Produc
       JSON.stringify(input.images),
       input.is_new_arrival ? 1 : 0,
       input.is_best_seller ? 1 : 0,
-      input.is_featured ? 1 : 0
-    );
-  const row = db.prepare("SELECT * FROM products WHERE id = ?").get(res.lastInsertRowid) as Record<string, unknown>;
-  return mapProduct(row);
+      input.is_featured ? 1 : 0,
+    ],
+  });
+  const rowRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [Number(res.lastInsertRowid)] });
+  return mapProduct(rowRes.rows[0] as unknown as Record<string, unknown>);
 }
 
-export function updateProduct(id: number, input: Partial<Omit<Product, "id" | "created_at">>): Product | null {
-  const db = getDb();
-  const existing = db.prepare("SELECT * FROM products WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+export async function updateProduct(id: number, input: Partial<Omit<Product, "id" | "created_at">>): Promise<Product | null> {
+  const db = await ensureDb();
+  const existingRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [id] });
+  const existing = existingRes.rows[0] as unknown as Record<string, unknown> | undefined;
   if (!existing) return null;
   const current = mapProduct(existing);
   const merged = { ...current, ...input };
-  db.prepare(`
-    UPDATE products SET
+  await db.execute({
+    sql: `UPDATE products SET
       slug = ?, product_code = ?, name = ?, category_slug = ?, collection_tag = ?,
       suit_type = ?, season = ?, color = ?, price_pkr = ?, discount_price_pkr = ?,
       stock = ?, description = ?, shirt_fabric = ?, shirt_dimensions = ?,
       trouser_fabric = ?, dupatta_fabric = ?, embroidery_details = ?, print_details = ?,
       images_json = ?, is_new_arrival = ?, is_best_seller = ?, is_featured = ?,
       updated_at = datetime('now')
-    WHERE id = ?
-  `).run(
-    merged.slug,
-    merged.product_code,
-    merged.name,
-    merged.category_slug,
-    merged.collection_tag,
-    merged.suit_type,
-    merged.season,
-    merged.color,
-    merged.price_pkr,
-    merged.discount_price_pkr,
-    merged.stock,
-    merged.description,
-    merged.shirt_fabric,
-    merged.shirt_dimensions,
-    merged.trouser_fabric,
-    merged.dupatta_fabric,
-    merged.embroidery_details,
-    merged.print_details,
-    JSON.stringify(merged.images),
-    merged.is_new_arrival ? 1 : 0,
-    merged.is_best_seller ? 1 : 0,
-    merged.is_featured ? 1 : 0,
-    id
-  );
-  const updated = db.prepare("SELECT * FROM products WHERE id = ?").get(id) as Record<string, unknown>;
-  return mapProduct(updated);
+    WHERE id = ?`,
+    args: [
+      merged.slug,
+      merged.product_code,
+      merged.name,
+      merged.category_slug,
+      merged.collection_tag,
+      merged.suit_type,
+      merged.season,
+      merged.color,
+      merged.price_pkr,
+      merged.discount_price_pkr,
+      merged.stock,
+      merged.description,
+      merged.shirt_fabric,
+      merged.shirt_dimensions,
+      merged.trouser_fabric,
+      merged.dupatta_fabric,
+      merged.embroidery_details,
+      merged.print_details,
+      JSON.stringify(merged.images),
+      merged.is_new_arrival ? 1 : 0,
+      merged.is_best_seller ? 1 : 0,
+      merged.is_featured ? 1 : 0,
+      id,
+    ],
+  });
+  const updatedRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [id] });
+  return mapProduct(updatedRes.rows[0] as unknown as Record<string, unknown>);
 }
 
-export function deleteProduct(id: number): boolean {
-  const db = getDb();
-  const res = db.prepare("DELETE FROM products WHERE id = ?").run(id);
-  return Number(res.changes) > 0;
+export async function deleteProduct(id: number): Promise<boolean> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "DELETE FROM products WHERE id = ?", args: [id] });
+  return res.rowsAffected > 0;
 }
 
-export function getSettings(): StoreSettings {
-  const db = getDb();
-  const rows = db.prepare("SELECT key, value FROM settings").all() as { key: string; value: string }[];
+export async function getSettings(): Promise<StoreSettings> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT key, value FROM settings");
   const map: Record<string, string> = {};
-  for (const r of rows) map[r.key] = r.value;
+  for (const r of res.rows) {
+    map[String(r.key)] = String(r.value);
+  }
   return {
     announcement_text: map.announcement_text || "Complimentary Delivery on Selected Orders",
     announcement_enabled: map.announcement_enabled !== "false",
@@ -639,40 +659,45 @@ export function getSettings(): StoreSettings {
   };
 }
 
-export function updateSettings(partial: Partial<Record<string, string>>): StoreSettings {
-  const db = getDb();
-  const stmt = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+export async function updateSettings(partial: Partial<Record<string, string>>): Promise<StoreSettings> {
+  const db = await ensureDb();
   for (const [k, v] of Object.entries(partial)) {
-    if (v !== undefined) stmt.run(k, v);
+    if (v !== undefined) {
+      await db.execute({
+        sql: "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        args: [k, v],
+      });
+    }
   }
   return getSettings();
 }
 
-export function getFaqs(): FaqItem[] {
-  const db = getDb();
-  return db.prepare("SELECT * FROM faqs ORDER BY sort_order ASC, id ASC").all() as unknown as FaqItem[];
+export async function getFaqs(): Promise<FaqItem[]> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT * FROM faqs ORDER BY sort_order ASC, id ASC");
+  return res.rows as unknown as FaqItem[];
 }
 
-export function upsertFaq(id: number | null, question: string, answer: string): FaqItem[] {
-  const db = getDb();
+export async function upsertFaq(id: number | null, question: string, answer: string): Promise<FaqItem[]> {
+  const db = await ensureDb();
   if (id) {
-    db.prepare("UPDATE faqs SET question = ?, answer = ? WHERE id = ?").run(question, answer, id);
+    await db.execute({ sql: "UPDATE faqs SET question = ?, answer = ? WHERE id = ?", args: [question, answer, id] });
   } else {
-    db.prepare("INSERT INTO faqs (question, answer, sort_order) VALUES (?, ?, 99)").run(question, answer);
+    await db.execute({ sql: "INSERT INTO faqs (question, answer, sort_order) VALUES (?, ?, 99)", args: [question, answer] });
   }
   return getFaqs();
 }
 
-export function deleteFaq(id: number): FaqItem[] {
-  const db = getDb();
-  db.prepare("DELETE FROM faqs WHERE id = ?").run(id);
+export async function deleteFaq(id: number): Promise<FaqItem[]> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM faqs WHERE id = ?", args: [id] });
   return getFaqs();
 }
 
-export function getCoupons(): Coupon[] {
-  const db = getDb();
-  const rows = db.prepare("SELECT * FROM coupons ORDER BY id DESC").all() as unknown as Record<string, unknown>[];
-  return rows.map((r) => ({
+export async function getCoupons(): Promise<Coupon[]> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT * FROM coupons ORDER BY id DESC");
+  return res.rows.map((r) => ({
     id: Number(r.id),
     code: String(r.code),
     discount_type: (r.discount_type as "percent" | "fixed") || "percent",
@@ -682,11 +707,16 @@ export function getCoupons(): Coupon[] {
   }));
 }
 
-export function validateCoupon(code: string, subtotalPkr: number): { valid: boolean; discountPkr: number; message: string } {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM coupons WHERE UPPER(code) = UPPER(?) AND active = 1")
-    .get(code.trim()) as Record<string, unknown> | undefined;
+export async function validateCoupon(
+  code: string,
+  subtotalPkr: number
+): Promise<{ valid: boolean; discountPkr: number; message: string }> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT * FROM coupons WHERE UPPER(code) = UPPER(?) AND active = 1",
+    args: [code.trim()],
+  });
+  const row = res.rows[0];
   if (!row) return { valid: false, discountPkr: 0, message: "Invalid or expired coupon code." };
   const minOrder = Number(row.min_order_pkr || 0);
   if (subtotalPkr < minOrder) {
@@ -698,24 +728,27 @@ export function validateCoupon(code: string, subtotalPkr: number): { valid: bool
   return { valid: true, discountPkr: discount, message: `Coupon applied (-PKR ${discount.toLocaleString()})` };
 }
 
-export function createCoupon(code: string, discountType: "percent" | "fixed", discountValue: number, minOrderPkr: number): Coupon[] {
-  const db = getDb();
-  db.prepare("INSERT INTO coupons (code, discount_type, discount_value, min_order_pkr, active) VALUES (?, ?, ?, ?, 1)").run(
-    code.trim().toUpperCase(),
-    discountType,
-    discountValue,
-    minOrderPkr
-  );
+export async function createCoupon(
+  code: string,
+  discountType: "percent" | "fixed",
+  discountValue: number,
+  minOrderPkr: number
+): Promise<Coupon[]> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "INSERT INTO coupons (code, discount_type, discount_value, min_order_pkr, active) VALUES (?, ?, ?, ?, 1)",
+    args: [code.trim().toUpperCase(), discountType, discountValue, minOrderPkr],
+  });
   return getCoupons();
 }
 
-export function deleteCoupon(id: number): Coupon[] {
-  const db = getDb();
-  db.prepare("DELETE FROM coupons WHERE id = ?").run(id);
+export async function deleteCoupon(id: number): Promise<Coupon[]> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM coupons WHERE id = ?", args: [id] });
   return getCoupons();
 }
 
-export function createOrder(input: {
+export async function createOrder(input: {
   customer_name: string;
   phone: string;
   email?: string;
@@ -727,9 +760,9 @@ export function createOrder(input: {
   coupon_code?: string;
   notes?: string;
   items: { product_id: number; quantity: number }[];
-}): Order {
-  const db = getDb();
-  const settings = getSettings();
+}): Promise<Order> {
+  const db = await ensureDb();
+  const settings = await getSettings();
 
   if (!input.items.length) {
     throw new Error("Cart is empty.");
@@ -739,7 +772,8 @@ export function createOrder(input: {
   const resolvedItems: Omit<OrderItem, "id" | "order_id">[] = [];
 
   for (const item of input.items) {
-    const row = db.prepare("SELECT * FROM products WHERE id = ?").get(item.product_id) as Record<string, unknown> | undefined;
+    const rowRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [item.product_id] });
+    const row = rowRes.rows[0] as unknown as Record<string, unknown> | undefined;
     if (!row) throw new Error(`Product ${item.product_id} not found.`);
     const prod = mapProduct(row);
     const qty = Math.max(1, Math.floor(item.quantity));
@@ -758,7 +792,7 @@ export function createOrder(input: {
   let discountPkr = 0;
   let appliedCoupon = "";
   if (input.coupon_code) {
-    const check = validateCoupon(input.coupon_code, subtotal);
+    const check = await validateCoupon(input.coupon_code, subtotal);
     if (check.valid) {
       discountPkr = check.discountPkr;
       appliedCoupon = input.coupon_code.trim().toUpperCase();
@@ -770,14 +804,12 @@ export function createOrder(input: {
   const totalPkr = Math.max(0, subtotal - discountPkr + shippingPkr);
   const orderNumber = `AUR-${Date.now().toString().slice(-6)}`;
 
-  const res = db
-    .prepare(`
-      INSERT INTO orders (
-        order_number, customer_name, phone, email, city, area, address, postal_code,
-        payment_method, subtotal_pkr, shipping_pkr, discount_pkr, total_pkr, coupon_code, status, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
-    `)
-    .run(
+  const res = await db.execute({
+    sql: `INSERT INTO orders (
+      order_number, customer_name, phone, email, city, area, address, postal_code,
+      payment_method, subtotal_pkr, shipping_pkr, discount_pkr, total_pkr, coupon_code, status, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)`,
+    args: [
       orderNumber,
       input.customer_name,
       input.phone,
@@ -792,96 +824,103 @@ export function createOrder(input: {
       discountPkr,
       totalPkr,
       appliedCoupon,
-      input.notes || ""
-    );
+      input.notes || "",
+    ],
+  });
 
   const orderId = Number(res.lastInsertRowid);
-  const insertItem = db.prepare(`
-    INSERT INTO order_items (order_id, product_id, product_name, product_code, price_pkr, quantity, image_url)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
   for (const item of resolvedItems) {
-    insertItem.run(orderId, item.product_id, item.product_name, item.product_code, item.price_pkr, item.quantity, item.image_url);
+    await db.execute({
+      sql: `INSERT INTO order_items (order_id, product_id, product_name, product_code, price_pkr, quantity, image_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [orderId, item.product_id, item.product_name, item.product_code, item.price_pkr, item.quantity, item.image_url],
+    });
   }
 
-  return getOrderByNumber(orderNumber)!;
+  return (await getOrderByNumber(orderNumber))!;
 }
 
-export function getOrders(): Order[] {
-  const db = getDb();
-  const orders = db.prepare("SELECT * FROM orders ORDER BY id DESC").all() as unknown as Order[];
-  const items = db.prepare("SELECT * FROM order_items").all() as unknown as OrderItem[];
+export async function getOrders(): Promise<Order[]> {
+  const db = await ensureDb();
+  const ordersRes = await db.execute("SELECT * FROM orders ORDER BY id DESC");
+  const itemsRes = await db.execute("SELECT * FROM order_items");
+  const orders = ordersRes.rows as unknown as Order[];
+  const items = itemsRes.rows as unknown as OrderItem[];
   return orders.map((o) => ({
     ...o,
-    items: items.filter((i) => i.order_id === o.id),
+    items: items.filter((i) => Number(i.order_id) === Number(o.id)),
   }));
 }
 
-export function getOrderByNumber(orderNumber: string): Order | null {
-  const db = getDb();
-  const order = db
-    .prepare("SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)")
-    .get(orderNumber.trim()) as unknown as Order | undefined;
+export async function getOrderByNumber(orderNumber: string): Promise<Order | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)",
+    args: [orderNumber.trim()],
+  });
+  const order = res.rows[0] as unknown as Order | undefined;
   if (!order) return null;
-  const items = db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(order.id) as unknown as OrderItem[];
-  return { ...order, items };
+  const itemsRes = await db.execute({ sql: "SELECT * FROM order_items WHERE order_id = ?", args: [Number(order.id)] });
+  return { ...order, items: itemsRes.rows as unknown as OrderItem[] };
 }
 
-export function getOrdersByPhone(phone: string): Order[] {
-  const db = getDb();
+export async function getOrdersByPhone(phone: string): Promise<Order[]> {
   const normalized = phone.replace(/\D/g, "").slice(-10);
   if (!normalized) return [];
-  const all = getOrders();
+  const all = await getOrders();
   return all.filter((o) => o.phone.replace(/\D/g, "").endsWith(normalized));
 }
 
-export function updateOrderStatus(id: number, status: OrderStatus): Order | null {
-  const db = getDb();
-  db.prepare("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?").run(status, id);
-  const row = db.prepare("SELECT * FROM orders WHERE id = ?").get(id) as unknown as Order | undefined;
+export async function updateOrderStatus(id: number, status: OrderStatus): Promise<Order | null> {
+  const db = await ensureDb();
+  await db.execute({ sql: "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?", args: [status, id] });
+  const res = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  const row = res.rows[0] as unknown as Order | undefined;
   if (!row) return null;
-  const items = db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(id) as unknown as OrderItem[];
-  return { ...row, items };
+  const itemsRes = await db.execute({ sql: "SELECT * FROM order_items WHERE order_id = ?", args: [id] });
+  return { ...row, items: itemsRes.rows as unknown as OrderItem[] };
 }
 
-export function getAdminAnalytics() {
-  const db = getDb();
-  const stats = db
-    .prepare(`
-      SELECT
-        COUNT(*) as totalOrders,
-        COALESCE(SUM(CASE WHEN status NOT IN ('Cancelled', 'Returned') THEN total_pkr ELSE 0 END), 0) as totalRevenue,
-        COALESCE(SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END), 0) as pendingOrders,
-        COALESCE(SUM(CASE WHEN status = 'Processing' THEN 1 ELSE 0 END), 0) as processingOrders
-      FROM orders
-    `)
-    .get() as { totalOrders: number; totalRevenue: number; pendingOrders: number; processingOrders: number };
+export async function getAdminAnalytics() {
+  const db = await ensureDb();
+  const statsRes = await db.execute(`
+    SELECT
+      COUNT(*) as totalOrders,
+      COALESCE(SUM(CASE WHEN status NOT IN ('Cancelled', 'Returned') THEN total_pkr ELSE 0 END), 0) as totalRevenue,
+      COALESCE(SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END), 0) as pendingOrders,
+      COALESCE(SUM(CASE WHEN status = 'Processing' THEN 1 ELSE 0 END), 0) as processingOrders
+    FROM orders
+  `);
+  const stats = statsRes.rows[0] || {};
 
-  const bestSelling = db
-    .prepare(`
-      SELECT oi.product_name, oi.product_code, SUM(oi.quantity) as units_sold, SUM(oi.price_pkr * oi.quantity) as revenue
-      FROM order_items oi
-      JOIN orders o ON o.id = oi.order_id
-      WHERE o.status NOT IN ('Cancelled', 'Returned')
-      GROUP BY oi.product_id, oi.product_name, oi.product_code
-      ORDER BY units_sold DESC
-      LIMIT 5
-    `)
-    .all() as { product_name: string; product_code: string; units_sold: number; revenue: number }[];
+  const bestRes = await db.execute(`
+    SELECT oi.product_name, oi.product_code, SUM(oi.quantity) as units_sold, SUM(oi.price_pkr * oi.quantity) as revenue
+    FROM order_items oi
+    JOIN orders o ON o.id = oi.order_id
+    WHERE o.status NOT IN ('Cancelled', 'Returned')
+    GROUP BY oi.product_id, oi.product_name, oi.product_code
+    ORDER BY units_sold DESC
+    LIMIT 5
+  `);
 
   return {
-    totalOrders: Number(stats.totalOrders),
-    totalRevenue: Number(stats.totalRevenue),
-    pendingOrders: Number(stats.pendingOrders),
-    processingOrders: Number(stats.processingOrders),
-    bestSelling,
+    totalOrders: Number(stats.totalOrders || 0),
+    totalRevenue: Number(stats.totalRevenue || 0),
+    pendingOrders: Number(stats.pendingOrders || 0),
+    processingOrders: Number(stats.processingOrders || 0),
+    bestSelling: bestRes.rows.map((r) => ({
+      product_name: String(r.product_name),
+      product_code: String(r.product_code),
+      units_sold: Number(r.units_sold),
+      revenue: Number(r.revenue),
+    })),
   };
 }
 
-export function getReviewsByProduct(productId: number): Review[] {
-  const db = getDb();
-  const rows = db.prepare("SELECT * FROM reviews WHERE product_id = ? ORDER BY id DESC").all(productId) as unknown as Record<string, unknown>[];
-  return rows.map((r) => ({
+export async function getReviewsByProduct(productId: number): Promise<Review[]> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "SELECT * FROM reviews WHERE product_id = ? ORDER BY id DESC", args: [productId] });
+  return res.rows.map((r) => ({
     id: Number(r.id),
     product_id: Number(r.product_id),
     author_name: String(r.author_name),
@@ -893,29 +932,23 @@ export function getReviewsByProduct(productId: number): Review[] {
   }));
 }
 
-export function addNewsletterSubscriber(email: string): { ok: boolean } {
-  const db = getDb();
-  db.prepare("INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)").run(email.trim().toLowerCase());
+export async function addNewsletterSubscriber(email: string): Promise<{ ok: boolean }> {
+  const db = await ensureDb();
+  await db.execute({ sql: "INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)", args: [email.trim().toLowerCase()] });
   return { ok: true };
 }
 
-export function getNewsletterSubscribers(): { id: number; email: string; created_at: string }[] {
-  const db = getDb();
-  return db.prepare("SELECT * FROM newsletter_subscribers ORDER BY id DESC").all() as unknown as {
-    id: number;
-    email: string;
-    created_at: string;
-  }[];
+export async function getNewsletterSubscribers(): Promise<{ id: number; email: string; created_at: string }[]> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT * FROM newsletter_subscribers ORDER BY id DESC");
+  return res.rows as unknown as { id: number; email: string; created_at: string }[];
 }
 
-export function addContactMessage(input: { name: string; email?: string; phone?: string; subject?: string; message: string }) {
-  const db = getDb();
-  db.prepare("INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)").run(
-    input.name,
-    input.email || "",
-    input.phone || "",
-    input.subject || "",
-    input.message
-  );
+export async function addContactMessage(input: { name: string; email?: string; phone?: string; subject?: string; message: string }) {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)",
+    args: [input.name, input.email || "", input.phone || "", input.subject || "", input.message],
+  });
   return { ok: true };
 }

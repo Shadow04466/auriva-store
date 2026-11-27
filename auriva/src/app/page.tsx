@@ -7,11 +7,15 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const settings = getSettings();
-  const categories = getCategories();
-  const newArrivals = getProducts({ onlyNew: true }).slice(0, 4);
-  const bestSellers = getProducts({ onlyBest: true }).slice(0, 4);
+export default async function HomePage() {
+  const [settings, categories, newArrivalsAll, bestSellersAll] = await Promise.all([
+    getSettings(),
+    getCategories(),
+    getProducts({ onlyNew: true }),
+    getProducts({ onlyBest: true }),
+  ]);
+  const newArrivals = newArrivalsAll.slice(0, 4);
+  const bestSellers = bestSellersAll.slice(0, 4);
 
   return (
     <div>

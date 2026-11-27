@@ -16,7 +16,7 @@ export default async function ShopPage({
   searchParams: Promise<{ search?: string; category?: string }>;
 }) {
   const sp = await searchParams;
-  const products = getProducts();
+  const products = await getProducts();
   return (
     <ShopCatalog
       initialProducts={products}

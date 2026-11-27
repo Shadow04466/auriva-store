@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function FaqPage() {
-  const faqs = getFaqs();
+export default async function FaqPage() {
+  const faqs = await getFaqs();
   return (
     <div className="max-w-3xl mx-auto px-4 py-14 sm:py-20">
       <p className="text-[11px] tracking-[0.24em] uppercase text-[#A39482] mb-2">Customer Care</p>

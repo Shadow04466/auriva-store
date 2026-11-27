@@ -4,7 +4,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
-  const products = getProducts({
+  const products = await getProducts({
     category: sp.get("category") || undefined,
     suitType: sp.get("suitType") || undefined,
     search: sp.get("search") || undefined,
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
         "-" +
         Date.now().toString().slice(-4);
 
-    const product = createProduct({
+    const product = await createProduct({
       slug,
       product_code: String(body.product_code || `AUR-${Date.now().toString().slice(-5)}`),
       name: String(body.name),

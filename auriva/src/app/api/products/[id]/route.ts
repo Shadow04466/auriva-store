@@ -9,7 +9,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   try {
     const body = await req.json();
-    const updated = updateProduct(Number(id), body);
+    const updated = await updateProduct(Number(id), body);
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ product: updated });
   } catch (err) {
@@ -22,6 +22,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const ok = deleteProduct(Number(id));
+  const ok = await deleteProduct(Number(id));
   return NextResponse.json({ ok });
 }

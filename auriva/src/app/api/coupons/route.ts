@@ -6,7 +6,7 @@ export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ coupons: getCoupons() });
+  return NextResponse.json({ coupons: await getCoupons() });
 }
 
 export async function POST(req: NextRequest) {
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const body = await req.json();
-  const coupons = createCoupon(
+  const coupons = await createCoupon(
     String(body.code),
     body.discount_type === "fixed" ? "fixed" : "percent",
     Number(body.discount_value),
@@ -28,5 +28,5 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const id = Number(req.nextUrl.searchParams.get("id"));
-  return NextResponse.json({ coupons: deleteCoupon(id) });
+  return NextResponse.json({ coupons: await deleteCoupon(id) });
 }

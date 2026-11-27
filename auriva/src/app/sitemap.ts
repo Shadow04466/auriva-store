@@ -3,7 +3,7 @@ import { getProducts } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const staticRoutes = [
     "",
@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/policies/terms",
     "/track-order",
   ];
-  const productRoutes = getProducts().map((p) => `/products/${p.slug}`);
+  const productRoutes = (await getProducts()).map((p) => `/products/${p.slug}`);
   return [...staticRoutes, ...productRoutes].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
