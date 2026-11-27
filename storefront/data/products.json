@@ -1,0 +1,50 @@
+[
+  {
+    "id": "SUIT-001",
+    "name": "Gulbahar 3-Piece Printed Lawn",
+    "category": "3-Piece Lawn",
+    "fabric": "90/70 Pure Faisalabad Lawn",
+    "cutting": "Shirt 2.5m | Dupatta 2.5m | Trouser 2.5m",
+    "pricePkr": 3590,
+    "compareAtPkr": 4200,
+    "badge": "Best Seller",
+    "swatch": "#b85d43",
+    "image": "https://placehold.co/600x750/f5ebe0/5c3d2e?text=Gulbahar+3-Piece+Lawn"
+  },
+  {
+    "id": "SUIT-002",
+    "name": "Noor Embroidered 3-Piece Cotton",
+    "category": "3-Piece Cotton",
+    "fabric": "Combed Cotton + Organza Dupatta",
+    "cutting": "Shirt 2.75m | Dupatta 2.5m | Trouser 2.5m",
+    "pricePkr": 4250,
+    "compareAtPkr": 4950,
+    "badge": "New Arrival",
+    "swatch": "#2f4f4f",
+    "image": "https://placehold.co/600x750/e8efe8/2f4f4f?text=Noor+Embroidered+Cotton"
+  },
+  {
+    "id": "SUIT-003",
+    "name": "Mehak 2-Piece Daily Wear Lawn",
+    "category": "2-Piece Lawn",
+    "fabric": "Soft Printed Lawn Shirt & Trouser",
+    "cutting": "Shirt 2.5m | Trouser 2.5m",
+    "pricePkr": 2490,
+    "compareAtPkr": 2990,
+    "badge": "Value Pick",
+    "swatch": "#7a4988",
+    "image": "https://placehold.co/600x750/f3ecf7/4a2c59?text=Mehak+2-Piece+Lawn"
+  },
+  {
+    "id": "SUIT-004",
+    "name": "Zoya Jacquard 3-Piece Festive",
+    "category": "Festive Jacquard",
+    "fabric": "Self-Jacquard Shirt + Silk Blend Dupatta",
+    "cutting": "Shirt 2.5m | Dupatta 2.5m | Trouser 2.5m",
+    "pricePkr": 4890,
+    "compareAtPkr": 5600,
+    "badge": "Limited",
+    "swatch": "#8b2635",
+    "image": "https://placehold.co/600x750/f8e8ea/6b1d29?text=Zoya+Jacquard+3-Piece"
+  }
+]

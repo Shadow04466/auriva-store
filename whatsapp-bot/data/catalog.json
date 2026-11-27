@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SUIT-001",
+    "name": "Gulbahar 3-Piece Printed Lawn",
+    "fabric": "90/70 Pure Lawn Shirt + Lawn Dupatta + Dyed Cotton Trouser",
+    "cutting": "Shirt 2.5m | Dupatta 2.5m | Trouser 2.5m",
+    "pricePkr": 3590,
+    "inStock": true
+  },
+  {
+    "id": "SUIT-002",
+    "name": "Noor Embroidered 3-Piece Cotton",
+    "fabric": "Faisalabad Combed Cotton + Chiffon/Organza Dupatta",
+    "cutting": "Shirt 2.75m | Dupatta 2.5m | Trouser 2.5m",
+    "pricePkr": 4250,
+    "inStock": true
+  },
+  {
+    "id": "SUIT-003",
+    "name": "Mehak 2-Piece Daily Wear Lawn",
+    "fabric": "Soft Printed Lawn Shirt + Matching Lawn Trouser",
+    "cutting": "Shirt 2.5m | Trouser 2.5m",
+    "pricePkr": 2490,
+    "inStock": true
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "name": "faisalabad-clothing-whatsapp-bot",
+  "version": "1.0.0",
+  "description": "WhatsApp Business Cloud API bot + Shopify/WooCommerce COD confirmation server for Pakistani female unstitched clothing brand",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

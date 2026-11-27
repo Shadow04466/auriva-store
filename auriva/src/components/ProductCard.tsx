@@ -1,0 +1,89 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { Heart, ShoppingBag } from "lucide-react";
+import type { Product } from "@/lib/types";
+import { useStore } from "./StoreProvider";
+
+export function ProductCard({ product }: { product: Product }) {
+  const { addToCart, toggleWishlist, wishlist } = useStore();
+  const isWishlisted = wishlist.includes(product.id);
+  const displayPrice = product.discount_price_pkr ?? product.price_pkr;
+
+  const badge = product.is_new_arrival
+    ? "New Arrival"
+    : product.is_best_seller
+    ? "Best Seller"
+    : null;
+
+  return (
+    <div className="group flex flex-col">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#F1E9DC] mb-3.5">
+        <Link href={`/products/${product.slug}`} className="block w-full h-full">
+          <img
+            src={product.images[0] || "/images/prod-mahoor-1.svg"}
+            alt={`${product.name} - ${product.suit_type} Pakistani unstitched suit`}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            loading="lazy"
+          />
+        </Link>
+
+        {badge && (
+          <span className="absolute top-3 left-3 bg-[#F8F5EF]/95 text-[#302720] px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase">
+            {badge}
+          </span>
+        )}
+
+        <button
+          type="button"
+          aria-label="Toggle Wishlist"
+          onClick={() => toggleWishlist(product.id)}
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F8F5EF]/90 flex items-center justify-center text-[#302720] hover:bg-[#302720] hover:text-[#F8F5EF] transition-colors"
+        >
+          <Heart className={`w-4 h-4 ${isWishlisted ? "fill-current text-[#8C9583]" : ""}`} strokeWidth={1.5} />
+        </button>
+
+        <button
+          type="button"
+          disabled={product.stock <= 0}
+          onClick={() =>
+            addToCart({
+              product_id: product.id,
+              slug: product.slug,
+              product_code: product.product_code,
+              name: product.name,
+              price_pkr: displayPrice,
+              image: product.images[0] || "/images/prod-mahoor-1.svg",
+              suit_type: product.suit_type,
+            })
+          }
+          className="absolute bottom-3 left-3 right-3 bg-[#302720]/95 text-[#F8F5EF] py-2.5 text-[11px] tracking-[0.16em] uppercase flex items-center justify-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity disabled:opacity-50"
+        >
+          <ShoppingBag className="w-3.5 h-3.5" />
+          {product.stock > 0 ? "Quick Add" : "Out of Stock"}
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col">
+        <p className="text-[10px] tracking-[0.16em] uppercase text-[#A39482] mb-1">
+          {product.suit_type} · {product.color}
+        </p>
+        <Link
+          href={`/products/${product.slug}`}
+          className="font-serif-luxury text-lg text-[#302720] hover:text-[#A39482] transition-colors leading-snug"
+        >
+          {product.name}
+        </Link>
+        <div className="mt-1.5 flex items-center gap-2.5 text-sm">
+          <span className="font-medium text-[#302720]">PKR {displayPrice.toLocaleString()}</span>
+          {product.discount_price_pkr && (
+            <span className="text-xs text-[#A39482] line-through">
+              PKR {product.price_pkr.toLocaleString()}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

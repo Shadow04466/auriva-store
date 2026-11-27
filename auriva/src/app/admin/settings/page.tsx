@@ -1,0 +1,186 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
+import AdminShell from "@/components/AdminShell";
+import type { StoreSettings } from "@/lib/types";
+
+export default function AdminSettingsPage() {
+  const router = useRouter();
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/admin/settings");
+    if (res.status === 401) { router.replace("/admin"); return; }
+    const data = await res.json();
+    setSettings(data.settings);
+  }, [router]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+    setSaving(true);
+    setSaved(false);
+    await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        announcement_text: settings.announcement_text,
+        announcement_enabled: String(settings.announcement_enabled),
+        hero_title: settings.hero_title,
+        hero_subtitle: settings.hero_subtitle,
+        campaign_title: settings.campaign_title,
+        whatsapp_number: settings.whatsapp_number,
+        default_shipping_pkr: String(settings.default_shipping_pkr),
+        free_shipping_threshold_pkr: String(settings.free_shipping_threshold_pkr),
+        return_policy_text: settings.return_policy_text,
+        shipping_policy_text: settings.shipping_policy_text,
+      }),
+    });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  if (!settings) return (
+    <AdminShell>
+      <p className="text-sm text-[#A39482]">Loading settings...</p>
+    </AdminShell>
+  );
+
+  return (
+    <AdminShell>
+      <div className="mb-6">
+        <p className="text-[11px] tracking-[0.2em] uppercase text-[#A39482] mb-1">Configuration</p>
+        <h1 className="font-serif-luxury text-3xl text-[#302720]">Store Settings</h1>
+      </div>
+
+      <form onSubmit={save} className="space-y-6 max-w-3xl">
+        <Section title="Announcement Bar">
+          <label className="flex items-center gap-2 text-xs mb-3">
+            <input
+              type="checkbox"
+              checked={settings.announcement_enabled}
+              onChange={(e) => setSettings((s) => s && ({ ...s, announcement_enabled: e.target.checked }))}
+              className="accent-[#302720]"
+            />
+            Show announcement bar
+          </label>
+          <Field label="Announcement Text">
+            <input
+              value={settings.announcement_text}
+              onChange={(e) => setSettings((s) => s && ({ ...s, announcement_text: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+        </Section>
+
+        <Section title="Hero Section">
+          <Field label="Hero Title">
+            <input
+              value={settings.hero_title}
+              onChange={(e) => setSettings((s) => s && ({ ...s, hero_title: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+          <Field label="Hero Subtitle">
+            <textarea
+              rows={2}
+              value={settings.hero_subtitle}
+              onChange={(e) => setSettings((s) => s && ({ ...s, hero_subtitle: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+          <Field label="Campaign Banner Title">
+            <input
+              value={settings.campaign_title}
+              onChange={(e) => setSettings((s) => s && ({ ...s, campaign_title: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+        </Section>
+
+        <Section title="Contact & Delivery">
+          <Field label="WhatsApp Number (923xxxxxxxxx)">
+            <input
+              value={settings.whatsapp_number}
+              onChange={(e) => setSettings((s) => s && ({ ...s, whatsapp_number: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Default Shipping (PKR)">
+              <input
+                type="number"
+                value={settings.default_shipping_pkr}
+                onChange={(e) => setSettings((s) => s && ({ ...s, default_shipping_pkr: Number(e.target.value) }))}
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Free Delivery Above (PKR)">
+              <input
+                type="number"
+                value={settings.free_shipping_threshold_pkr}
+                onChange={(e) => setSettings((s) => s && ({ ...s, free_shipping_threshold_pkr: Number(e.target.value) }))}
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+          </div>
+        </Section>
+
+        <Section title="Policy Texts">
+          <Field label="Shipping Policy">
+            <textarea
+              rows={4}
+              value={settings.shipping_policy_text}
+              onChange={(e) => setSettings((s) => s && ({ ...s, shipping_policy_text: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+          <Field label="Return & Exchange Policy">
+            <textarea
+              rows={4}
+              value={settings.return_policy_text}
+              onChange={(e) => setSettings((s) => s && ({ ...s, return_policy_text: e.target.value }))}
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+        </Section>
+
+        <div className="flex items-center gap-4">
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 px-7 py-3 bg-[#302720] text-[#F8F5EF] text-xs uppercase tracking-wider disabled:opacity-50"
+          >
+            <Check className="w-4 h-4" /> {saving ? "Saving..." : "Save Settings"}
+          </button>
+          {saved && <span className="text-xs text-[#8C9583]">Settings saved successfully.</span>}
+        </div>
+      </form>
+    </AdminShell>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 p-5 space-y-4">
+      <h2 className="font-serif-luxury text-xl text-[#302720] border-b border-[#D8C5A5]/50 pb-2">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-xs uppercase tracking-wider text-[#A39482] mb-1">{label}</label>
+      {children}
+    </div>
+  );
+}

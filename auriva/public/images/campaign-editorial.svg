@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="750" viewBox="0 0 1400 750">
+  <rect width="1400" height="750" fill="#302720"/>
+  <rect x="36" y="36" width="1328" height="678" fill="none" stroke="#D8C5A5" stroke-width="1.5" opacity="0.65"/>
+  <path d="M610 255 Q700 165 790 255 L810 515 L590 515 Z" fill="#D8C5A5" opacity="0.18"/>
+  <text x="700" y="365" text-anchor="middle" font-family="Georgia, serif" font-size="38" letter-spacing="8" fill="#F8F5EF">AURIVA</text>
+  <text x="700" y="413" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F8F5EF" opacity="0.88">Your Style. Your AURIVA.</text>
+  <text x="700" y="451" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="#F8F5EF" opacity="0.6">SEASONAL UNSTITCHED</text>
+</svg>

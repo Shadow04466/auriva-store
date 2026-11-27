@@ -1,0 +1,298 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useStore } from "@/components/StoreProvider";
+import type { Order, StoreSettings } from "@/lib/types";
+
+const CITIES = ["Faisalabad", "Lahore", "Islamabad", "Rawalpindi", "Karachi", "Other Cities"];
+
+export default function CheckoutPage() {
+  const { cart, cartSubtotal, clearCart } = useStore();
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [city, setCity] = useState("Faisalabad");
+  const [area, setArea] = useState("");
+  const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Cash on Delivery (COD)");
+  const [couponCode, setCouponCode] = useState("");
+  const [discountPkr, setDiscountPkr] = useState(0);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings) {
+          setSettings(d.settings);
+          if (d.settings.payment_methods?.length) {
+            setPaymentMethod(d.settings.payment_methods[0]);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const applyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    const res = await fetch("/api/coupons/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: couponCode, subtotalPkr: cartSubtotal }),
+    });
+    const data = await res.json();
+    setCouponMsg(data.message);
+    setDiscountPkr(data.valid ? data.discountPkr : 0);
+  };
+
+  const cityRate = settings?.city_shipping?.[city] ?? settings?.default_shipping_pkr ?? 250;
+  const freeThreshold = settings?.free_shipping_threshold_pkr ?? 6000;
+  const shippingPkr = cartSubtotal - discountPkr >= freeThreshold || cartSubtotal === 0 ? 0 : cityRate;
+  const totalPkr = Math.max(0, cartSubtotal - discountPkr + shippingPkr);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: name,
+          phone,
+          email,
+          city,
+          area,
+          address,
+          postal_code: postalCode,
+          payment_method: paymentMethod,
+          coupon_code: couponCode,
+          items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to place order.");
+      } else {
+        setPlacedOrder(data.order);
+        clearCart();
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (placedOrder) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <p className="text-[11px] tracking-[0.24em] uppercase text-[#8C9583] mb-3">Order Received</p>
+        <h1 className="font-serif-luxury text-4xl text-[#302720] mb-4">Thank You, {placedOrder.customer_name}</h1>
+        <p className="text-sm text-[#302720]/80 mb-6">
+          Your order <strong>{placedOrder.order_number}</strong> has been placed for{" "}
+          <strong>PKR {placedOrder.total_pkr.toLocaleString()}</strong> ({placedOrder.payment_method}).
+        </p>
+        <div className="bg-[#F1E9DC] border border-[#D8C5A5] p-6 text-left text-xs space-y-2 mb-8">
+          <p><strong>City:</strong> {placedOrder.city}</p>
+          <p><strong>Delivery Address:</strong> {placedOrder.address}</p>
+          <p><strong>Status:</strong> {placedOrder.status}</p>
+        </div>
+        <div className="flex justify-center gap-4">
+          <Link
+            href={`/track-order?order=${encodeURIComponent(placedOrder.order_number)}`}
+            className="px-6 py-3 bg-[#302720] text-[#F8F5EF] text-xs tracking-[0.18em] uppercase"
+          >
+            Track Order
+          </Link>
+          <Link href="/shop" className="px-6 py-3 border border-[#302720] text-xs tracking-[0.18em] uppercase">
+            Continue Shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <h1 className="font-serif-luxury text-3xl sm:text-4xl text-[#302720] mb-8">Checkout (Pakistan)</h1>
+
+      {cart.length === 0 ? (
+        <div className="bg-[#F1E9DC]/60 p-10 text-center border border-[#D8C5A5]/50">
+          <p className="mb-4 text-sm">Your shopping bag is empty.</p>
+          <Link href="/shop" className="inline-block px-6 py-3 bg-[#302720] text-[#F8F5EF] text-xs uppercase tracking-wider">
+            Explore Collection
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-7 space-y-5">
+            <h2 className="font-serif-luxury text-2xl border-b border-[#D8C5A5]/50 pb-2">Shipping Information</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">Full Name *</label>
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">Phone Number (03xx) *</label>
+                <input
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0300-1234567"
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">Email (Optional)</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">City *</label>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                >
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">Area / Sector</label>
+                <input
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  placeholder="e.g. Peoples Colony, Gulberg, DHA"
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider mb-1.5">Postal Code (Optional)</label>
+                <input
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase tracking-wider mb-1.5">Complete Shipping Address *</label>
+              <textarea
+                required
+                rows={3}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="House no, street, landmark..."
+                className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <h2 className="font-serif-luxury text-2xl border-b border-[#D8C5A5]/50 pb-2 pt-3">Payment Method</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(settings?.payment_methods || ["Cash on Delivery (COD)", "Bank Transfer", "Easypaisa", "JazzCash"]).map(
+                (method) => (
+                  <label
+                    key={method}
+                    className={`flex items-center gap-3 p-3.5 border cursor-pointer text-xs ${
+                      paymentMethod === method ? "border-[#302720] bg-[#F1E9DC]" : "border-[#D8C5A5]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === method}
+                      onChange={() => setPaymentMethod(method)}
+                      className="accent-[#302720]"
+                    />
+                    <span>{method}</span>
+                  </label>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-[#F1E9DC]/70 p-6 border border-[#D8C5A5]/50 h-fit">
+            <h2 className="font-serif-luxury text-2xl mb-4">Order Summary</h2>
+            <div className="space-y-3 mb-5 max-h-60 overflow-y-auto">
+              {cart.map((i) => (
+                <div key={i.product_id} className="flex justify-between text-xs">
+                  <span>{i.name} × {i.quantity}</span>
+                  <span>PKR {(i.price_pkr * i.quantity).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2 mb-4">
+              <input
+                type="text"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                placeholder="Coupon code"
+                className="flex-1 bg-[#F8F5EF] border border-[#D8C5A5] px-3 py-2 text-xs"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                className="px-4 py-2 bg-[#302720] text-[#F8F5EF] text-[11px] uppercase tracking-wider"
+              >
+                Apply
+              </button>
+            </div>
+            {couponMsg && <p className="text-xs text-[#8C9583] mb-3">{couponMsg}</p>}
+
+            <div className="space-y-2 text-sm border-t border-[#D8C5A5]/50 pt-4 mb-6">
+              <div className="flex justify-between"><span>Subtotal</span><span>PKR {cartSubtotal.toLocaleString()}</span></div>
+              {discountPkr > 0 && (
+                <div className="flex justify-between text-[#8C9583]"><span>Discount</span><span>-PKR {discountPkr.toLocaleString()}</span></div>
+              )}
+              <div className="flex justify-between">
+                <span>Delivery ({city})</span>
+                <span>{shippingPkr === 0 ? "Complimentary" : `PKR ${shippingPkr}`}</span>
+              </div>
+              <div className="flex justify-between font-semibold text-base pt-2 border-t border-[#D8C5A5]/50">
+                <span>Total (PKR)</span>
+                <span>PKR {totalPkr.toLocaleString()}</span>
+              </div>
+            </div>
+
+            {error && <p className="text-xs text-red-700 mb-3">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-[#302720] text-[#F8F5EF] py-3.5 text-xs tracking-[0.18em] uppercase hover:bg-[#493b31] disabled:opacity-50"
+            >
+              {submitting ? "Placing Order..." : "Place Order"}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

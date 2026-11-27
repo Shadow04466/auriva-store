@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --auriva-ivory: #F8F5EF;
+  --auriva-cream: #F1E9DC;
+  --auriva-champagne: #D8C5A5;
+  --auriva-taupe: #A39482;
+  --auriva-espresso: #302720;
+  --auriva-sage: #8C9583;
+  --auriva-gold: #B69564;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--auriva-ivory);
+  color: var(--auriva-espresso);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-serif-luxury {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-soft {
+  animation: fadeInSoft 0.55s ease-out both;
+}
