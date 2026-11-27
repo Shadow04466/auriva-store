@@ -777,6 +777,9 @@ export async function createOrder(input: {
     if (!row) throw new Error(`Product ${item.product_id} not found.`);
     const prod = mapProduct(row);
     const qty = Math.max(1, Math.floor(item.quantity));
+    if (prod.stock < qty) {
+      throw new Error(`Insufficient stock for ${prod.name}. Available: ${prod.stock}`);
+    }
     const unitPrice = prod.discount_price_pkr ?? prod.price_pkr;
     subtotal += unitPrice * qty;
     resolvedItems.push({
@@ -834,6 +837,10 @@ export async function createOrder(input: {
       sql: `INSERT INTO order_items (order_id, product_id, product_name, product_code, price_pkr, quantity, image_url)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
       args: [orderId, item.product_id, item.product_name, item.product_code, item.price_pkr, item.quantity, item.image_url],
+    });
+    await db.execute({
+      sql: "UPDATE products SET stock = MAX(0, stock - ?), updated_at = datetime('now') WHERE id = ?",
+      args: [item.quantity, item.product_id],
     });
   }
 

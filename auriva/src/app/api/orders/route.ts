@@ -11,10 +11,21 @@ export async function GET(req: NextRequest) {
   if (orderNumber) {
     const order = await getOrderByNumber(orderNumber);
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-    if (phone && !order.phone.replace(/\D/g, "").endsWith(phone.replace(/\D/g, "").slice(-10))) {
-      return NextResponse.json({ error: "Phone number does not match this order." }, { status: 403 });
+    if (phone) {
+      if (!order.phone.replace(/\D/g, "").endsWith(phone.replace(/\D/g, "").slice(-10))) {
+        return NextResponse.json({ error: "Phone number does not match this order." }, { status: 403 });
+      }
+      return NextResponse.json({ order });
     }
-    return NextResponse.json({ order });
+    return NextResponse.json({
+      order: {
+        ...order,
+        customer_name: order.customer_name.split(" ")[0],
+        phone: "••••••" + order.phone.slice(-4),
+        email: "",
+        address: "Verified via phone number",
+      },
+    });
   }
 
   if (phone) {

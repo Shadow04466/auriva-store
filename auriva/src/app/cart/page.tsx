@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
@@ -10,6 +10,20 @@ export default function CartPage() {
   const [coupon, setCoupon] = useState("");
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [discount, setDiscount] = useState(0);
+  const [defaultShipping, setDefaultShipping] = useState(250);
+  const [freeThreshold, setFreeThreshold] = useState(6000);
+
+  useEffect(() => {
+    fetch("/api/admin/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings) {
+          setDefaultShipping(Number(d.settings.default_shipping_pkr ?? 250));
+          setFreeThreshold(Number(d.settings.free_shipping_threshold_pkr ?? 6000));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const applyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +37,7 @@ export default function CartPage() {
     setDiscount(data.valid ? data.discountPkr : 0);
   };
 
-  const estimatedShipping = cartSubtotal - discount >= 6000 || cartSubtotal === 0 ? 0 : 250;
+  const estimatedShipping = cartSubtotal - discount >= freeThreshold || cartSubtotal === 0 ? 0 : defaultShipping;
   const total = Math.max(0, cartSubtotal - discount + estimatedShipping);
 
   return (

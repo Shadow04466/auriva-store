@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import type { Order } from "@/lib/types";
 
 export default function TrackOrderPage() {
@@ -10,14 +10,14 @@ export default function TrackOrderPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleTrack = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const fetchOrder = useCallback(async (num: string, ph: string) => {
+    if (!num.trim()) return;
     setLoading(true);
     setError(null);
     setOrder(null);
     try {
-      const qs = new URLSearchParams({ orderNumber: orderNumber.trim() });
-      if (phone.trim()) qs.set("phone", phone.trim());
+      const qs = new URLSearchParams({ orderNumber: num.trim() });
+      if (ph.trim()) qs.set("phone", ph.trim());
       const res = await fetch(`/api/orders?${qs.toString()}`);
       const data = await res.json();
       if (!res.ok) setError(data.error || "Order not found.");
@@ -27,6 +27,20 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialOrder = params.get("order");
+    if (initialOrder) {
+      setOrderNumber(initialOrder);
+      fetchOrder(initialOrder, "");
+    }
+  }, [fetchOrder]);
+
+  const handleTrack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetchOrder(orderNumber, phone);
   };
 
   return (

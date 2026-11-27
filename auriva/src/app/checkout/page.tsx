@@ -26,6 +26,11 @@ export default function CheckoutPage() {
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialCoupon = params.get("coupon");
+    if (initialCoupon) {
+      setCouponCode(initialCoupon);
+    }
     fetch("/api/admin/settings")
       .then((r) => r.json())
       .then((d) => {
@@ -38,6 +43,23 @@ export default function CheckoutPage() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!couponCode.trim() || cartSubtotal <= 0) return;
+    fetch("/api/coupons/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: couponCode, subtotalPkr: cartSubtotal }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.valid) {
+          setDiscountPkr(data.discountPkr);
+          setCouponMsg(data.message);
+        }
+      })
+      .catch(() => {});
+  }, [cartSubtotal, couponCode]);
 
   const applyCoupon = async () => {
     if (!couponCode.trim()) return;
