@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, X, Check } from "lucide-react";
 import AdminShell from "@/components/AdminShell";
 import type { Product } from "@/lib/types";
 
@@ -23,6 +23,69 @@ export default function AdminProductsPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [newImageUrl, setNewImageUrl] = useState("");
+  const [uploadingImages, setUploadingImages] = useState(false);
+
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read file"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file"));
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return reject(new Error("Canvas unavailable"));
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setUploadingImages(true);
+    setError(null);
+    try {
+      const uploaded = await Promise.all(files.map(compressImageToDataUrl));
+      setEditing((p) =>
+        p ? { ...p, images: [...(Array.isArray(p.images) ? p.images : []), ...uploaded] } : p
+      );
+    } catch (err) {
+      setError((err as Error).message || "Image upload failed.");
+    } finally {
+      setUploadingImages(false);
+      e.target.value = "";
+    }
+  };
+
+  const addImageUrl = () => {
+    const url = newImageUrl.trim();
+    if (!url) return;
+    setEditing((p) =>
+      p ? { ...p, images: [...(Array.isArray(p.images) ? p.images : []), url] } : p
+    );
+    setNewImageUrl("");
+  };
+
+  const removeImageAt = (idx: number) => {
+    setEditing((p) =>
+      p
+        ? {
+            ...p,
+            images: (Array.isArray(p.images) ? p.images : []).filter((_, i) => i !== idx),
+          }
+        : p
+    );
+  };
 
   const loadProducts = useCallback(async () => {
     const res = await fetch("/api/products");
@@ -164,7 +227,56 @@ export default function AdminProductsPage() {
             {field("embroidery_details", "Embroidery Details")}
             {field("print_details", "Print Details")}
             {field("collection_tag", "Collection Tag")}
-            {field("images", "Image URLs (JSON array)", "textarea")}
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-xs uppercase tracking-wider text-[#A39482] mb-2">
+              Product Images (Upload Photos or Paste URL)
+            </label>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#302720] text-[#F8F5EF] text-xs uppercase tracking-wider hover:bg-[#493b31]">
+                <Upload className="w-3.5 h-3.5" />
+                {uploadingImages ? "Uploading..." : "Upload Photos"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+              </label>
+              <div className="flex flex-1 min-w-[220px] gap-2">
+                <input
+                  type="text"
+                  value={newImageUrl}
+                  onChange={(e) => setNewImageUrl(e.target.value)}
+                  placeholder="Or paste image URL (https://...)"
+                  className="flex-1 border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={addImageUrl}
+                  className="px-4 py-2 border border-[#302720] text-xs uppercase tracking-wider hover:bg-[#302720] hover:text-[#F8F5EF]"
+                >
+                  Add URL
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {(Array.isArray(editing.images) ? editing.images : []).map((img, idx) => (
+                <div key={idx} className="relative w-20 h-24 border border-[#D8C5A5] bg-[#F1E9DC] overflow-hidden">
+                  <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    aria-label="Remove image"
+                    onClick={() => removeImageAt(idx)}
+                    className="absolute top-1 right-1 w-5 h-5 bg-[#302720]/85 text-[#F8F5EF] flex items-center justify-center rounded-full"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
           <div>
             {field("description", "Description", "textarea")}
