@@ -16,6 +16,7 @@ import {
   deleteWhatsAppSession,
   appendOrderNote,
 } from "./db";
+import type { StoreSettings } from "./types";
 
 export type BotLang = "en" | "ur";
 
@@ -173,14 +174,16 @@ function getPaymentInstructions(
   lang: BotLang,
   method: string,
   orderNumber: string,
-  totalPkr: number
+  totalPkr: number,
+  settings: StoreSettings
 ): string {
   const m = method.toLowerCase();
   if (m.includes("jazzcash")) {
     return [
       "",
       t(lang, "💳 *JazzCash Payment Details:*", "💳 *JazzCash Payment Instructions:*"),
-      `• JazzCash Number: *0305-2837483*`,
+      ...(settings.jazzcash_title ? [`• Account Name: *${settings.jazzcash_title}*`] : []),
+      `• JazzCash Number: *${settings.jazzcash_number || "0305-2837483"}*`,
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
       t(
         lang,
@@ -193,7 +196,8 @@ function getPaymentInstructions(
     return [
       "",
       t(lang, "💳 *Easypaisa Payment Details:*", "💳 *Easypaisa Payment Instructions:*"),
-      `• Easypaisa Number: *0305-2837483*`,
+      ...(settings.easypaisa_title ? [`• Account Name: *${settings.easypaisa_title}*`] : []),
+      `• Easypaisa Number: *${settings.easypaisa_number || "0305-2837483"}*`,
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
       t(
         lang,
@@ -206,11 +210,14 @@ function getPaymentInstructions(
     return [
       "",
       t(lang, "🏦 *Bank Transfer Details:*", "🏦 *Bank Transfer Instructions:*"),
+      ...(settings.bank_name ? [`• Bank: *${settings.bank_name}*`] : []),
+      ...(settings.bank_account_title ? [`• Account Holder: *${settings.bank_account_title}*`] : []),
+      ...(settings.bank_account_number ? [`• Account / IBAN: *${settings.bank_account_number}*`] : []),
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
       t(
         lang,
-        "• Our team will share IBAN details shortly, or send your screenshot to WhatsApp *0305-2837483*.",
-        "• Bank details ke liye team aapko abhi message karegi, ya WhatsApp *0305-2837483* par screenshot share karein."
+        `• Send payment *screenshot* here after paying (Order: ${orderNumber}).`,
+        `• Payment ke baad *screenshot* isi chat mein bhejein (Order: ${orderNumber}).`
       ),
     ].join("\n");
   }
@@ -645,7 +652,7 @@ export async function handleOrderFlow(
       );
       if (isOnlinePayment) {
         summaryLines.push(
-          getPaymentInstructions(lang, chosen, t(lang, "after confirm", "confirm ke baad"), total)
+          getPaymentInstructions(lang, chosen, t(lang, "after confirm", "confirm ke baad"), total, settings)
         );
       }
       summaryLines.push("", t(lang, "Tap *Confirm Order* below:", "Neeche *Confirm Order* dabayein:"));
@@ -659,7 +666,7 @@ export async function handleOrderFlow(
         ],
       };
 
-      const qrUrl = process.env.PAYMENT_QR_IMAGE_URL?.trim();
+      const qrUrl = (settings.payment_qr_url || process.env.PAYMENT_QR_IMAGE_URL || "").trim();
       if (isOnlinePayment && qrUrl) {
         return [
           {
@@ -698,11 +705,13 @@ export async function handleOrderFlow(
             session.pending_order_number = order.order_number;
             await persistSession(phone, session);
 
+            const settings = await getSettings();
             const payInfo = getPaymentInstructions(
               lang,
               order.payment_method,
               order.order_number,
-              order.total_pkr
+              order.total_pkr,
+              settings
             );
 
             return {

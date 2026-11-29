@@ -703,6 +703,14 @@ export async function getSettings(): Promise<StoreSettings> {
     payment_methods: JSON.parse(map.payment_methods_json || '["Cash on Delivery (COD)"]'),
     return_policy_text: map.return_policy_text || "",
     shipping_policy_text: map.shipping_policy_text || "",
+    jazzcash_title: map.jazzcash_title || "",
+    jazzcash_number: map.jazzcash_number || "0305-2837483",
+    easypaisa_title: map.easypaisa_title || "",
+    easypaisa_number: map.easypaisa_number || "0305-2837483",
+    bank_name: map.bank_name || "",
+    bank_account_title: map.bank_account_title || "",
+    bank_account_number: map.bank_account_number || "",
+    payment_qr_url: map.payment_qr_url || "",
   };
 }
 

@@ -117,4 +117,12 @@ export interface StoreSettings {
   payment_methods: string[];
   return_policy_text: string;
   shipping_policy_text: string;
+  jazzcash_title: string;
+  jazzcash_number: string;
+  easypaisa_title: string;
+  easypaisa_number: string;
+  bank_name: string;
+  bank_account_title: string;
+  bank_account_number: string;
+  payment_qr_url: string;
 }

@@ -40,6 +40,14 @@ export default function AdminSettingsPage() {
         free_shipping_threshold_pkr: String(settings.free_shipping_threshold_pkr),
         return_policy_text: settings.return_policy_text,
         shipping_policy_text: settings.shipping_policy_text,
+        jazzcash_title: settings.jazzcash_title,
+        jazzcash_number: settings.jazzcash_number,
+        easypaisa_title: settings.easypaisa_title,
+        easypaisa_number: settings.easypaisa_number,
+        bank_name: settings.bank_name,
+        bank_account_title: settings.bank_account_title,
+        bank_account_number: settings.bank_account_number,
+        payment_qr_url: settings.payment_qr_url,
       }),
     });
     setSaving(false);
@@ -131,6 +139,77 @@ export default function AdminSettingsPage() {
               />
             </Field>
           </div>
+        </Section>
+
+        <Section title="Payment Accounts &amp; QR (Web + WhatsApp Bot)">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="JazzCash Account Holder Name">
+              <input
+                value={settings.jazzcash_title}
+                onChange={(e) => setSettings((s) => s && ({ ...s, jazzcash_title: e.target.value }))}
+                placeholder="e.g. Shahbaz Ali"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="JazzCash Number">
+              <input
+                value={settings.jazzcash_number}
+                onChange={(e) => setSettings((s) => s && ({ ...s, jazzcash_number: e.target.value }))}
+                placeholder="0305-2837483"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Easypaisa Account Holder Name">
+              <input
+                value={settings.easypaisa_title}
+                onChange={(e) => setSettings((s) => s && ({ ...s, easypaisa_title: e.target.value }))}
+                placeholder="e.g. Shahbaz Ali"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Easypaisa Number">
+              <input
+                value={settings.easypaisa_number}
+                onChange={(e) => setSettings((s) => s && ({ ...s, easypaisa_number: e.target.value }))}
+                placeholder="0305-2837483"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <Field label="Bank Name">
+              <input
+                value={settings.bank_name}
+                onChange={(e) => setSettings((s) => s && ({ ...s, bank_name: e.target.value }))}
+                placeholder="e.g. Meezan Bank / HBL"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Bank Account Holder Name">
+              <input
+                value={settings.bank_account_title}
+                onChange={(e) => setSettings((s) => s && ({ ...s, bank_account_title: e.target.value }))}
+                placeholder="Account Title"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Bank Account / IBAN">
+              <input
+                value={settings.bank_account_number}
+                onChange={(e) => setSettings((s) => s && ({ ...s, bank_account_number: e.target.value }))}
+                placeholder="PK00MEZN..."
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+          </div>
+          <Field label="Payment QR Code Image URL (https://...)">
+            <input
+              value={settings.payment_qr_url}
+              onChange={(e) => setSettings((s) => s && ({ ...s, payment_qr_url: e.target.value }))}
+              placeholder="https://auriva.store/images/payment-qr.png"
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
         </Section>
 
         <Section title="Policy Texts">

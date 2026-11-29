@@ -26,6 +26,14 @@ export async function PATCH(req: NextRequest) {
   if (body.free_shipping_threshold_pkr !== undefined) mapped.free_shipping_threshold_pkr = String(body.free_shipping_threshold_pkr);
   if (body.return_policy_text !== undefined) mapped.return_policy_text = String(body.return_policy_text);
   if (body.shipping_policy_text !== undefined) mapped.shipping_policy_text = String(body.shipping_policy_text);
+  if (body.jazzcash_title !== undefined) mapped.jazzcash_title = String(body.jazzcash_title);
+  if (body.jazzcash_number !== undefined) mapped.jazzcash_number = String(body.jazzcash_number);
+  if (body.easypaisa_title !== undefined) mapped.easypaisa_title = String(body.easypaisa_title);
+  if (body.easypaisa_number !== undefined) mapped.easypaisa_number = String(body.easypaisa_number);
+  if (body.bank_name !== undefined) mapped.bank_name = String(body.bank_name);
+  if (body.bank_account_title !== undefined) mapped.bank_account_title = String(body.bank_account_title);
+  if (body.bank_account_number !== undefined) mapped.bank_account_number = String(body.bank_account_number);
+  if (body.payment_qr_url !== undefined) mapped.payment_qr_url = String(body.payment_qr_url);
   const settings = await updateSettings(mapped);
   return NextResponse.json({ settings });
 }
