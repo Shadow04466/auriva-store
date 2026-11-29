@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleWhatsAppIncoming, normalizePkPhone, sendWhatsAppPayload } from "@/lib/whatsapp";
+import {
+  buildWhatsAppReplyPayload,
+  handleWhatsAppIncoming,
+  normalizePkPhone,
+  sendWhatsAppPayload,
+} from "@/lib/whatsapp";
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
@@ -21,15 +26,23 @@ export async function POST(req: NextRequest) {
     if (message) {
       const from = normalizePkPhone(message.from);
       const text = message.text?.body || "";
-      const buttonId = message.interactive?.button_reply?.id || "";
-      const reply = await handleWhatsAppIncoming({ phone: from, text, buttonId });
+      const buttonId =
+        message.interactive?.button_reply?.id ||
+        message.interactive?.list_reply?.id ||
+        "";
+      const mediaType =
+        !text && !buttonId && message.type && message.type !== "text"
+          ? String(message.type)
+          : "";
 
-      await sendWhatsAppPayload({
-        messaging_product: "whatsapp",
-        to: from,
-        type: "text",
-        text: { body: reply },
+      const reply = await handleWhatsAppIncoming({
+        phone: from,
+        text,
+        buttonId,
+        mediaType,
       });
+
+      await sendWhatsAppPayload(buildWhatsAppReplyPayload(from, reply));
     }
     return NextResponse.json({ status: "received" });
   } catch (err) {

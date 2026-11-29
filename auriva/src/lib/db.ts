@@ -184,6 +184,12 @@ async function initSchema(db: Client) {
     first_try INTEGER NOT NULL,
     locked_until INTEGER NOT NULL DEFAULT 0
   )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS whatsapp_sessions (
+    phone TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -1055,4 +1061,33 @@ export async function recordLoginFailure(ip: string): Promise<void> {
 export async function clearLoginAttempts(ip: string): Promise<void> {
   const db = await ensureDb();
   await db.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
+}
+
+export async function getWhatsAppSession(phone: string): Promise<string | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT data, updated_at FROM whatsapp_sessions WHERE phone = ?",
+    args: [phone],
+  });
+  const row = res.rows[0];
+  if (!row) return null;
+  const TTL_MS = 30 * 60 * 1000;
+  if (Date.now() - Number(row.updated_at || 0) > TTL_MS) {
+    await db.execute({ sql: "DELETE FROM whatsapp_sessions WHERE phone = ?", args: [phone] });
+    return null;
+  }
+  return String(row.data);
+}
+
+export async function saveWhatsAppSession(phone: string, data: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "INSERT INTO whatsapp_sessions (phone, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(phone) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
+    args: [phone, data, Date.now()],
+  });
+}
+
+export async function deleteWhatsAppSession(phone: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM whatsapp_sessions WHERE phone = ?", args: [phone] });
 }
