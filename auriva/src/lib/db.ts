@@ -190,6 +190,11 @@ async function initSchema(db: Client) {
     data TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS whatsapp_prefs (
+    phone TEXT PRIMARY KEY,
+    lang TEXT NOT NULL
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -1105,5 +1110,21 @@ export async function appendOrderNote(orderNumber: string, extraNote: string): P
   await db.execute({
     sql: "UPDATE orders SET notes = ?, updated_at = CURRENT_TIMESTAMP WHERE order_number = ?",
     args: [updated, orderNumber],
+  });
+}
+
+export async function getWhatsAppLang(phone: string): Promise<"en" | "ur" | null> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "SELECT lang FROM whatsapp_prefs WHERE phone = ?", args: [phone] });
+  const row = res.rows[0];
+  if (!row) return null;
+  return row.lang === "en" ? "en" : "ur";
+}
+
+export async function setWhatsAppLang(phone: string, lang: "en" | "ur"): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "INSERT INTO whatsapp_prefs (phone, lang) VALUES (?, ?) ON CONFLICT(phone) DO UPDATE SET lang = excluded.lang",
+    args: [phone, lang],
   });
 }

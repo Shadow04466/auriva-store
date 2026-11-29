@@ -1,6 +1,6 @@
 /**
- * WhatsApp Conversational Order Flow (Interactive + Turso DB Sessions)
- * --------------------------------------------------------------------
+ * WhatsApp Conversational Order Flow (Interactive + Bilingual EN/Roman Urdu)
+ * ---------------------------------------------------------------------------
  * Guides customers step-by-step using clickable WhatsApp Lists & Buttons,
  * with full text fallback for any step.
  */
@@ -16,6 +16,8 @@ import {
   deleteWhatsAppSession,
   appendOrderNote,
 } from "./db";
+
+export type BotLang = "en" | "ur";
 
 export type WhatsAppReply =
   | { type: "text"; body: string }
@@ -60,6 +62,8 @@ export interface OrderSession {
   payment_method: string;
   pending_order_number?: string;
 }
+
+const t = (lang: BotLang, en: string, ur: string) => (lang === "en" ? en : ur);
 
 const CITY_ALIASES: Record<string, string> = {
   fsd: "Faisalabad",
@@ -114,16 +118,23 @@ function cartSummary(cart: CartItem[]): string {
   return lines.join("\n");
 }
 
-async function buildProductListReply(headerText: string): Promise<WhatsAppReply> {
+async function buildProductListReply(lang: BotLang, headerText: string): Promise<WhatsAppReply> {
   const products = (await getProducts()).filter((p) => p.stock > 0).slice(0, 10);
   if (products.length === 0) {
-    return { type: "text", body: "Maaf kijiyega, abhi koi product stock mein available nahi hai." };
+    return {
+      type: "text",
+      body: t(
+        lang,
+        "Sorry, no products are currently in stock.",
+        "Maaf kijiyega, abhi koi product stock mein available nahi hai."
+      ),
+    };
   }
   return {
     type: "list",
     header: "AURIVA Collection",
     body: headerText,
-    buttonText: "Select Suit",
+    buttonText: t(lang, "Select Suit", "Suit Chunein"),
     rows: products.map((p) => {
       const price = p.discount_price_pkr ?? p.price_pkr;
       return {
@@ -135,7 +146,7 @@ async function buildProductListReply(headerText: string): Promise<WhatsAppReply>
   };
 }
 
-async function buildPaymentListReply(prefixText: string): Promise<WhatsAppReply> {
+async function buildPaymentListReply(lang: BotLang, prefixText: string): Promise<WhatsAppReply> {
   const settings = await getSettings();
   const methods = settings.payment_methods || [
     "Cash on Delivery (COD)",
@@ -145,59 +156,89 @@ async function buildPaymentListReply(prefixText: string): Promise<WhatsAppReply>
   ];
   return {
     type: "list",
-    header: "Payment Method",
-    body: `${prefixText}\n\nApna *Payment Method* select karein:`,
-    buttonText: "Choose Payment",
+    header: t(lang, "Payment Method", "Payment Ka Tareeqa"),
+    body: `${prefixText}\n\n${t(lang, "Please select your *Payment Method*:", "Apna *Payment Method* select karein:")}`,
+    buttonText: t(lang, "Choose Payment", "Payment Chunein"),
     rows: methods.slice(0, 10).map((m, i) => ({
       id: `PAY_${i}`,
       title: m.slice(0, 24),
       description: m.toLowerCase().includes("cod")
-        ? "Pay cash when parcel arrives"
+        ? t(lang, "Pay cash when parcel arrives", "Parcel milne par cash dein")
         : `Pay via ${m}`.slice(0, 72),
     })),
   };
 }
 
-function getPaymentInstructions(method: string, orderNumber: string, totalPkr: number): string {
+function getPaymentInstructions(
+  lang: BotLang,
+  method: string,
+  orderNumber: string,
+  totalPkr: number
+): string {
   const m = method.toLowerCase();
   if (m.includes("jazzcash")) {
     return [
       "",
-      "💳 *JazzCash Payment Instructions:*",
+      t(lang, "💳 *JazzCash Payment Details:*", "💳 *JazzCash Payment Instructions:*"),
       `• JazzCash Number: *0305-2837483*`,
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
-      `• Payment ke baad *screenshot* isi chat mein bhejein (Order: ${orderNumber}).`,
+      t(
+        lang,
+        `• Send payment *screenshot* here after paying (Order: ${orderNumber}).`,
+        `• Payment ke baad *screenshot* isi chat mein bhejein (Order: ${orderNumber}).`
+      ),
     ].join("\n");
   }
   if (m.includes("easypaisa")) {
     return [
       "",
-      "💳 *Easypaisa Payment Instructions:*",
+      t(lang, "💳 *Easypaisa Payment Details:*", "💳 *Easypaisa Payment Instructions:*"),
       `• Easypaisa Number: *0305-2837483*`,
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
-      `• Payment ke baad *screenshot* isi chat mein bhejein (Order: ${orderNumber}).`,
+      t(
+        lang,
+        `• Send payment *screenshot* here after paying (Order: ${orderNumber}).`,
+        `• Payment ke baad *screenshot* isi chat mein bhejein (Order: ${orderNumber}).`
+      ),
     ].join("\n");
   }
   if (m.includes("bank")) {
     return [
       "",
-      "🏦 *Bank Transfer Instructions:*",
+      t(lang, "🏦 *Bank Transfer Details:*", "🏦 *Bank Transfer Instructions:*"),
       `• Amount: *PKR ${totalPkr.toLocaleString()}*`,
-      "• Bank details ke liye team aapko abhi message karegi, ya WhatsApp *0305-2837483* par screenshot share karein.",
+      t(
+        lang,
+        "• Our team will share IBAN details shortly, or send your screenshot to WhatsApp *0305-2837483*.",
+        "• Bank details ke liye team aapko abhi message karegi, ya WhatsApp *0305-2837483* par screenshot share karein."
+      ),
     ].join("\n");
   }
   return "";
 }
 
+function quantityButtons(lang: BotLang, body: string): WhatsAppReply {
+  return {
+    type: "buttons",
+    body,
+    buttons: [
+      { id: "QTY_1", title: "1 Suit" },
+      { id: "QTY_2", title: "2 Suits" },
+      { id: "QTY_3", title: "3 Suits" },
+    ],
+  };
+}
+
 export async function handleOrderFlow(
   phone: string,
   input: string,
-  mediaType = ""
+  mediaType = "",
+  lang: BotLang = "ur"
 ): Promise<WhatsAppReply | WhatsAppReply[] | null> {
   const text = input.trim();
   const lower = text.toLowerCase();
 
-  /* ---- Start order command (button, menu, or text) ---- */
+  /* ---- Start order command ---- */
   if (
     lower === "order" ||
     lower === "5" ||
@@ -217,7 +258,12 @@ export async function handleOrderFlow(
     };
     await persistSession(phone, session);
     return buildProductListReply(
-      "🛒 *AURIVA — Order Shuru Karein*\n\nNeeche *Select Suit* button dabakar apna pasandida suit chunein (ya product code likhein):"
+      lang,
+      t(
+        lang,
+        "🛒 *AURIVA — Start Your Order*\n\nTap *Select Suit* below to choose your favorite suit:",
+        "🛒 *AURIVA — Order Shuru Karein*\n\nNeeche *Suit Chunein* button dabakar apna pasandida suit select karein:"
+      )
     );
   }
 
@@ -233,9 +279,13 @@ export async function handleOrderFlow(
       await deleteWhatsAppSession(phone);
       return {
         type: "buttons",
-        body: "❌ Order cancel kar diya gaya. Kisi bhi waqt dobara order shuru kar sakte hain.",
+        body: t(
+          lang,
+          "❌ Order cancelled. You can start a new order anytime.",
+          "❌ Order cancel kar diya gaya. Kisi bhi waqt dobara order shuru kar sakte hain."
+        ),
         buttons: [
-          { id: "MENU_ORDER", title: "🛒 Order Again" },
+          { id: "MENU_ORDER", title: t(lang, "🛒 Order Again", "🛒 Dobara Order") },
           { id: "MENU_HOME", title: "🏠 Main Menu" },
         ],
       };
@@ -243,7 +293,6 @@ export async function handleOrderFlow(
     return null;
   }
 
-  /* ---- Direct product tap from list even before session or during await_product ---- */
   const session = await loadSession(phone);
   if (!session) {
     if (text.toUpperCase().startsWith("PROD_")) {
@@ -270,22 +319,16 @@ export async function handleOrderFlow(
           payment_method: "",
         };
         await persistSession(phone, fresh);
-        return {
-          type: "buttons",
-          body: `✅ *${product.name}* (${product.product_code})\n${product.suit_type} | ${product.shirt_fabric}\n💰 PKR ${price.toLocaleString()}\n\nKitni quantity chahiye?`,
-          buttons: [
-            { id: "QTY_1", title: "1 Suit" },
-            { id: "QTY_2", title: "2 Suits" },
-            { id: "QTY_3", title: "3 Suits" },
-          ],
-        };
+        return quantityButtons(
+          lang,
+          `✅ *${product.name}* (${product.product_code})\n${product.suit_type} | ${product.shirt_fabric}\n💰 PKR ${price.toLocaleString()}\n\n${t(lang, "How many suits do you want?", "Kitni quantity chahiye?")}`
+        );
       }
     }
     return null;
   }
 
   switch (session.step) {
-    /* ---- STEP 1: Product selection ---- */
     case "await_product": {
       const code = text.toUpperCase().startsWith("PROD_")
         ? text.slice("PROD_".length)
@@ -293,12 +336,22 @@ export async function handleOrderFlow(
       const product = await getProductByCode(code);
       if (!product) {
         return buildProductListReply(
-          "⚠️ Ye suit nahi mila. Neeche *Select Suit* button dabakar list se chunein:"
+          lang,
+          t(
+            lang,
+            "⚠️ Suit not found. Please tap *Select Suit* below:",
+            "⚠️ Ye suit nahi mila. Neeche *Suit Chunein* button dabakar list se select karein:"
+          )
         );
       }
       if (product.stock <= 0) {
         return buildProductListReply(
-          `⚠️ *${product.name}* abhi out of stock hai. Koi aur suit select karein:`
+          lang,
+          t(
+            lang,
+            `⚠️ *${product.name}* is out of stock. Please choose another suit:`,
+            `⚠️ *${product.name}* abhi out of stock hai. Koi aur suit select karein:`
+          )
         );
       }
       const price = product.discount_price_pkr ?? product.price_pkr;
@@ -311,39 +364,28 @@ export async function handleOrderFlow(
       });
       session.step = "await_quantity";
       await persistSession(phone, session);
-      return {
-        type: "buttons",
-        body: [
+      return quantityButtons(
+        lang,
+        [
           `✅ *${product.name}* (${product.product_code})`,
           `${product.suit_type} | ${product.shirt_fabric}`,
           `💰 PKR ${price.toLocaleString()}`,
           "",
-          "Kitni quantity chahiye? (Button dabayein ya number likhein)",
-        ].join("\n"),
-        buttons: [
-          { id: "QTY_1", title: "1 Suit" },
-          { id: "QTY_2", title: "2 Suits" },
-          { id: "QTY_3", title: "3 Suits" },
-        ],
-      };
+          t(lang, "How many suits do you want?", "Kitni quantity chahiye? (Button dabayein)"),
+        ].join("\n")
+      );
     }
 
-    /* ---- STEP 2: Quantity ---- */
     case "await_quantity": {
       const qtyStr = text.toUpperCase().startsWith("QTY_")
         ? text.slice("QTY_".length)
         : text;
       const qty = parseInt(qtyStr, 10);
       if (isNaN(qty) || qty < 1 || qty > 10) {
-        return {
-          type: "buttons",
-          body: "⚠️ 1 se 10 ke darmiyan quantity select karein:",
-          buttons: [
-            { id: "QTY_1", title: "1 Suit" },
-            { id: "QTY_2", title: "2 Suits" },
-            { id: "QTY_3", title: "3 Suits" },
-          ],
-        };
+        return quantityButtons(
+          lang,
+          t(lang, "⚠️ Please select a quantity (1–10):", "⚠️ 1 se 10 ke darmiyan quantity select karein:")
+        );
       }
       const lastItem = session.cart[session.cart.length - 1];
       lastItem.quantity = qty;
@@ -351,40 +393,42 @@ export async function handleOrderFlow(
       await persistSession(phone, session);
       return {
         type: "buttons",
-        body: `✅ ${lastItem.product_name} × ${qty} = *PKR ${(lastItem.price_pkr * qty).toLocaleString()}*\n\nKya aur koi suit add karna hai?`,
+        body: `✅ ${lastItem.product_name} × ${qty} = *PKR ${(lastItem.price_pkr * qty).toLocaleString()}*\n\n${t(
+          lang,
+          "Would you like to add another suit?",
+          "Kya aur koi suit add karna hai?"
+        )}`,
         buttons: [
-          { id: "MORE_YES", title: "➕ Add Another Suit" },
+          { id: "MORE_YES", title: t(lang, "➕ Add Another", "➕ Aur Suit Add") },
           { id: "MORE_NO", title: "✅ Checkout" },
           { id: "FLOW_CANCEL", title: "❌ Cancel" },
         ],
       };
     }
 
-    /* ---- STEP 3: More items? ---- */
     case "await_more_items": {
-      if (
-        lower === "more_no" ||
-        lower === "nahi" ||
-        lower === "no" ||
-        lower === "nhi" ||
-        lower === "n" ||
-        lower === "checkout"
-      ) {
+      if (["more_no", "nahi", "no", "nhi", "n", "checkout"].includes(lower)) {
         session.step = "await_name";
         await persistSession(phone, session);
         return {
           type: "text",
-          body: "📋 *Order Details — Naam*\n\nApna *poora naam* likhein (jo parcel par hoga):",
+          body: t(
+            lang,
+            "📋 *Order Details — Name*\n\nPlease type your *full name* for the parcel:",
+            "📋 *Order Details — Naam*\n\nApna *poora naam* likhein (jo parcel par hoga):"
+          ),
         };
       }
 
-      if (lower === "more_yes" || lower === "haan" || lower === "han" || lower === "yes") {
+      if (["more_yes", "haan", "han", "yes"].includes(lower)) {
         session.step = "await_product";
         await persistSession(phone, session);
-        return buildProductListReply("Ek aur suit select karein:");
+        return buildProductListReply(
+          lang,
+          t(lang, "Select another suit:", "Ek aur suit select karein:")
+        );
       }
 
-      // Direct product code or PROD_ tap
       const code = text.toUpperCase().startsWith("PROD_")
         ? text.slice("PROD_".length)
         : text.toUpperCase();
@@ -392,9 +436,9 @@ export async function handleOrderFlow(
       if (!product || product.stock <= 0) {
         return {
           type: "buttons",
-          body: "Neeche diye gaye buttons se chunein:",
+          body: t(lang, "Please choose from the buttons below:", "Neeche diye gaye buttons se chunein:"),
           buttons: [
-            { id: "MORE_YES", title: "➕ Add Another Suit" },
+            { id: "MORE_YES", title: t(lang, "➕ Add Another", "➕ Aur Suit Add") },
             { id: "MORE_NO", title: "✅ Checkout" },
             { id: "FLOW_CANCEL", title: "❌ Cancel" },
           ],
@@ -410,35 +454,46 @@ export async function handleOrderFlow(
       });
       session.step = "await_quantity";
       await persistSession(phone, session);
-      return {
-        type: "buttons",
-        body: `✅ *${product.name}* add ho gaya (PKR ${price.toLocaleString()}).\n\nKitni quantity chahiye?`,
-        buttons: [
-          { id: "QTY_1", title: "1 Suit" },
-          { id: "QTY_2", title: "2 Suits" },
-          { id: "QTY_3", title: "3 Suits" },
-        ],
-      };
+      return quantityButtons(
+        lang,
+        `✅ *${product.name}* added (PKR ${price.toLocaleString()}).\n\n${t(
+          lang,
+          "How many suits?",
+          "Kitni quantity chahiye?"
+        )}`
+      );
     }
 
-    /* ---- STEP 4: Customer name ---- */
     case "await_name": {
       if (text.length < 2) {
-        return { type: "text", body: "⚠️ Apna poora naam likhein (kam az kam 2 characters)." };
+        return {
+          type: "text",
+          body: t(
+            lang,
+            "⚠️ Please enter your full name (at least 2 characters).",
+            "⚠️ Apna poora naam likhein (kam az kam 2 characters)."
+          ),
+        };
       }
       session.customer_name = text;
       session.step = "await_city";
       await persistSession(phone, session);
       return {
         type: "text",
-        body: `✅ Naam: *${text}*\n\n📋 *Aap kis sheher mein hain?*\nCity ka naam likhein (e.g. Faisalabad, Lahore, Karachi, Islamabad):`,
+        body: t(
+          lang,
+          `✅ Name: *${text}*\n\n📋 *Which city are you in?*\nType your city name (e.g. Faisalabad, Lahore, Karachi, Islamabad):`,
+          `✅ Naam: *${text}*\n\n📋 *Aap kis sheher mein hain?*\nCity ka naam likhein (e.g. Faisalabad, Lahore, Karachi, Islamabad):`
+        ),
       };
     }
 
-    /* ---- STEP 5: City ---- */
     case "await_city": {
       if (text.length < 2) {
-        return { type: "text", body: "⚠️ Apni city ka naam likhein." };
+        return {
+          type: "text",
+          body: t(lang, "⚠️ Please enter your city name.", "⚠️ Apni city ka naam likhein."),
+        };
       }
       const normalized = normalizeCity(text);
       session.city = normalized;
@@ -446,16 +501,23 @@ export async function handleOrderFlow(
       await persistSession(phone, session);
       return {
         type: "text",
-        body: `✅ City: *${normalized}*\n\n📋 *Mukammal address likhein* (house/flat #, street, area):`,
+        body: t(
+          lang,
+          `✅ City: *${normalized}*\n\n📋 *Enter your complete delivery address* (house/flat #, street, area):`,
+          `✅ City: *${normalized}*\n\n📋 *Mukammal address likhein* (house/flat #, street, area):`
+        ),
       };
     }
 
-    /* ---- STEP 6: Address ---- */
     case "await_address": {
       if (text.length < 5) {
         return {
           type: "text",
-          body: "⚠️ Mukammal address likhein (house #, street, area, landmark).",
+          body: t(
+            lang,
+            "⚠️ Please enter your complete address (house #, street, area).",
+            "⚠️ Mukammal address likhein (house #, street, area, landmark)."
+          ),
         };
       }
       session.address = text;
@@ -463,20 +525,23 @@ export async function handleOrderFlow(
       await persistSession(phone, session);
       return {
         type: "buttons",
-        body: `✅ Address saved\n\n🎟️ Kya aap ke paas koi *Coupon Code* hai? (PKR 3,000+ orders par *AURIVA10* se 10% off milta hai)`,
+        body: t(
+          lang,
+          "✅ Address saved\n\n🎟️ Do you have a *Coupon Code*? (Use *AURIVA10* for 10% off on PKR 3,000+ orders)",
+          "✅ Address saved\n\n🎟️ Kya aap ke paas koi *Coupon Code* hai? (PKR 3,000+ orders par *AURIVA10* se 10% off milta hai)"
+        ),
         buttons: [
           { id: "COUPON_AURIVA10", title: "🎟️ Apply AURIVA10" },
-          { id: "COUPON_SKIP", title: "➡️ Skip Coupon" },
+          { id: "COUPON_SKIP", title: t(lang, "➡️ Skip Coupon", "➡️ Skip Karein") },
         ],
       };
     }
 
-    /* ---- STEP 7: Coupon ---- */
     case "await_coupon": {
       let appliedCode = "";
       let couponNote = "";
 
-      if (lower !== "coupon_skip" && lower !== "skip" && lower !== "no" && lower !== "nahi") {
+      if (!["coupon_skip", "skip", "no", "nahi"].includes(lower)) {
         const candidate =
           lower === "coupon_auriva10" ? "AURIVA10" : text.trim().toUpperCase();
         const subtotal = session.cart.reduce((s, c) => s + c.price_pkr * c.quantity, 0);
@@ -484,10 +549,14 @@ export async function handleOrderFlow(
         if (!check.valid) {
           return {
             type: "buttons",
-            body: `⚠️ ${check.message}\n\nKoi aur coupon code likhein ya *Skip Coupon* dabayein:`,
+            body: `⚠️ ${check.message}\n\n${t(
+              lang,
+              "Type another coupon code or tap *Skip Coupon*:",
+              "Koi aur coupon code likhein ya *Skip Karein* dabayein:"
+            )}`,
             buttons: [
               { id: "COUPON_AURIVA10", title: "🎟️ Try AURIVA10" },
-              { id: "COUPON_SKIP", title: "➡️ Skip Coupon" },
+              { id: "COUPON_SKIP", title: t(lang, "➡️ Skip Coupon", "➡️ Skip Karein") },
             ],
           };
         }
@@ -498,10 +567,12 @@ export async function handleOrderFlow(
       session.coupon_code = appliedCode;
       session.step = "await_payment";
       await persistSession(phone, session);
-      return buildPaymentListReply(couponNote || "✅ Coupon skipped.");
+      return buildPaymentListReply(
+        lang,
+        couponNote || t(lang, "✅ Coupon skipped.", "✅ Coupon skip kar diya.")
+      );
     }
 
-    /* ---- STEP 8: Payment method ---- */
     case "await_payment": {
       const settings = await getSettings();
       const methods = settings.payment_methods || [
@@ -528,7 +599,10 @@ export async function handleOrderFlow(
       }
 
       if (!chosen) {
-        return buildPaymentListReply("⚠️ Payment method list se select karein:");
+        return buildPaymentListReply(
+          lang,
+          t(lang, "⚠️ Please select a payment method from the list:", "⚠️ Payment method list se select karein:")
+        );
       }
 
       session.payment_method = chosen;
@@ -547,7 +621,7 @@ export async function handleOrderFlow(
 
       const isOnlinePayment = !chosen.toLowerCase().includes("cod");
       const summaryLines = [
-        "📦 *Order Summary — Confirm Karein*",
+        t(lang, "📦 *Order Summary — Please Confirm*", "📦 *Order Summary — Confirm Karein*"),
         "",
         cartSummary(session.cart),
       ];
@@ -564,9 +638,11 @@ export async function handleOrderFlow(
         `💳 ${session.payment_method}`
       );
       if (isOnlinePayment) {
-        summaryLines.push(getPaymentInstructions(chosen, "Order Confirm ke baad", total));
+        summaryLines.push(
+          getPaymentInstructions(lang, chosen, t(lang, "after confirm", "confirm ke baad"), total)
+        );
       }
-      summaryLines.push("", "Neeche *Confirm Order* dabayein:");
+      summaryLines.push("", t(lang, "Tap *Confirm Order* below:", "Neeche *Confirm Order* dabayein:"));
 
       const confirmMsg: WhatsAppReply = {
         type: "buttons",
@@ -592,7 +668,6 @@ export async function handleOrderFlow(
       return confirmMsg;
     }
 
-    /* ---- STEP 9: Confirm ---- */
     case "await_confirm": {
       const confirmWords = ["order_confirm", "confirm", "confrom", "confrm", "cnf", "yes", "haan", "han", "ok", "1"];
       if (confirmWords.includes(lower)) {
@@ -618,6 +693,7 @@ export async function handleOrderFlow(
             await persistSession(phone, session);
 
             const payInfo = getPaymentInstructions(
+              lang,
               order.payment_method,
               order.order_number,
               order.total_pkr
@@ -626,19 +702,23 @@ export async function handleOrderFlow(
             return {
               type: "buttons",
               body: [
-                "🎉 *Order Confirm Ho Gaya!*",
+                t(lang, "🎉 *Order Confirmed!*", "🎉 *Order Confirm Ho Gaya!*"),
                 "",
                 `📦 Order Number: *${order.order_number}*`,
                 `💰 Total: *PKR ${order.total_pkr.toLocaleString()}*`,
                 `💳 Payment: *${order.payment_method}*`,
                 payInfo,
                 "",
-                "📸 *Payment Verify karne ke liye please payment ka Screenshot (SS) isi chat mein bhejein!*",
+                t(
+                  lang,
+                  "📸 *To verify your payment, please send your payment Screenshot (SS) in this chat!*",
+                  "📸 *Payment Verify karne ke liye please payment ka Screenshot (SS) isi chat mein bhejein!*"
+                ),
               ]
                 .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
                 .join("\n"),
               buttons: [
-                { id: "SS_LATER", title: "⏳ Baad Mein Bhejun" },
+                { id: "SS_LATER", title: t(lang, "⏳ Send Later", "⏳ Baad Mein Bhejun") },
               ],
             };
           }
@@ -648,26 +728,29 @@ export async function handleOrderFlow(
           return {
             type: "text",
             body: [
-              "🎉 *Order Successfully Place Ho Gaya!*",
+              t(lang, "🎉 *Order Successfully Placed!*", "🎉 *Order Successfully Place Ho Gaya!*"),
               "",
               `📦 Order Number: *${order.order_number}*`,
               `💰 Total: *PKR ${order.total_pkr.toLocaleString()}*`,
               `💳 Payment: *${order.payment_method}*`,
               `🚚 Status: *Pending*`,
               "",
-              "Quality check ke baad jald dispatch kar diya jayega.",
-              `Order track karne ke liye *${order.order_number}* bhejein.`,
+              t(
+                lang,
+                `Your order will be dispatched after quality inspection.\nSend *${order.order_number}* anytime to track your order.`,
+                `Quality check ke baad jald dispatch kar diya jayega.\nOrder track karne ke liye *${order.order_number}* bhejein.`
+              ),
               "",
-              "Shukriya AURIVA se shopping karne ka! 🌸",
+              t(lang, "Thank you for shopping with AURIVA! 🌸", "Shukriya AURIVA se shopping karne ka! 🌸"),
             ].join("\n"),
           };
         } catch (err) {
           await deleteWhatsAppSession(phone);
           return {
             type: "buttons",
-            body: `⚠️ Order place karte waqt masla hua: ${(err as Error).message}`,
+            body: `⚠️ ${t(lang, "Order failed:", "Order place karte waqt masla hua:")} ${(err as Error).message}`,
             buttons: [
-              { id: "MENU_ORDER", title: "🛒 Try Again" },
+              { id: "MENU_ORDER", title: t(lang, "🛒 Try Again", "🛒 Dobara Try") },
               { id: "MENU_HOME", title: "🏠 Main Menu" },
             ],
           };
@@ -676,7 +759,11 @@ export async function handleOrderFlow(
 
       return {
         type: "buttons",
-        body: "Order complete karne ke liye neeche *Confirm Order* ya *Cancel Order* dabayein:",
+        body: t(
+          lang,
+          "Please tap *Confirm Order* or *Cancel Order* below:",
+          "Order complete karne ke liye neeche *Confirm Order* ya *Cancel Order* dabayein:"
+        ),
         buttons: [
           { id: "ORDER_CONFIRM", title: "✅ Confirm Order" },
           { id: "ORDER_CANCEL", title: "❌ Cancel Order" },
@@ -684,14 +771,17 @@ export async function handleOrderFlow(
       };
     }
 
-    /* ---- STEP 10: Await Payment Screenshot ---- */
     case "await_payment_ss": {
       if (lower === "ss_later" || lower === "later" || lower === "baad mein") {
         const orderNum = session.pending_order_number || "";
         await deleteWhatsAppSession(phone);
         return {
           type: "text",
-          body: `Theek hai! Jab payment kar dein toh isi chat mein screenshot bhej dijiyega (Order: *${orderNum}*). 🌸`,
+          body: t(
+            lang,
+            `No problem! Please send your payment screenshot here once paid (Order: *${orderNum}*). 🌸`,
+            `Theek hai! Jab payment kar dein toh isi chat mein screenshot bhej dijiyega (Order: *${orderNum}*). 🌸`
+          ),
         };
       }
 
@@ -703,7 +793,11 @@ export async function handleOrderFlow(
         await deleteWhatsAppSession(phone);
         return {
           type: "buttons",
-          body: `✅ *Shukriya!* Order *${orderNum}* ka payment screenshot receive ho gaya hai.\n\nHamari team payment verify karke aapka order jald dispatch kar degi! 🌸`,
+          body: t(
+            lang,
+            `✅ *Thank you!* We received your payment screenshot for Order *${orderNum}*.\n\nOur team will verify it and dispatch your order shortly! 🌸`,
+            `✅ *Shukriya!* Order *${orderNum}* ka payment screenshot receive ho gaya hai.\n\nHamari team payment verify karke aapka order jald dispatch kar degi! 🌸`
+          ),
           buttons: [
             { id: "MENU_ORDER", title: "🛒 New Order" },
             { id: "MENU_HOME", title: "🏠 Main Menu" },
@@ -713,8 +807,12 @@ export async function handleOrderFlow(
 
       return {
         type: "buttons",
-        body: `📸 Please Order *${session.pending_order_number}* ki payment ka *Screenshot (photo)* yahan bhejein, ya *Baad Mein Bhejun* dabayein:`,
-        buttons: [{ id: "SS_LATER", title: "⏳ Baad Mein Bhejun" }],
+        body: t(
+          lang,
+          `📸 Please send the payment *Screenshot (photo)* for Order *${session.pending_order_number}*, or tap *Send Later*:`,
+          `📸 Please Order *${session.pending_order_number}* ki payment ka *Screenshot (photo)* yahan bhejein, ya *Baad Mein Bhejun* dabayein:`
+        ),
+        buttons: [{ id: "SS_LATER", title: t(lang, "⏳ Send Later", "⏳ Baad Mein Bhejun") }],
       };
     }
 
