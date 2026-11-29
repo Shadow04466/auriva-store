@@ -450,6 +450,12 @@ async function seedIfEmpty(db: Client) {
       await db.execute({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args: [k, v] });
     }
   }
+
+  // Migrate legacy placeholder WhatsApp number if still present in existing DB
+  await db.execute({
+    sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value = '923001234567'",
+    args: ["923052837483"],
+  });
 }
 
 function mapProduct(row: Record<string, unknown>): Product {
