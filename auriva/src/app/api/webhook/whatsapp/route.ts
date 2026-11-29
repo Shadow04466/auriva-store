@@ -42,7 +42,10 @@ export async function POST(req: NextRequest) {
         mediaType,
       });
 
-      await sendWhatsAppPayload(buildWhatsAppReplyPayload(from, reply));
+      const replies = Array.isArray(reply) ? reply : [reply];
+      for (const r of replies) {
+        await sendWhatsAppPayload(buildWhatsAppReplyPayload(from, r));
+      }
     }
     return NextResponse.json({ status: "received" });
   } catch (err) {

@@ -36,6 +36,18 @@ export async function sendWhatsAppPayload(payload: Record<string, unknown>) {
 }
 
 export function buildWhatsAppReplyPayload(to: string, reply: WhatsAppReply): Record<string, unknown> {
+  if (reply.type === "image") {
+    return {
+      messaging_product: "whatsapp",
+      to,
+      type: "image",
+      image: {
+        link: reply.imageUrl,
+        ...(reply.caption ? { caption: reply.caption } : {}),
+      },
+    };
+  }
+
   if (reply.type === "buttons") {
     return {
       messaging_product: "whatsapp",
@@ -145,8 +157,19 @@ export async function handleWhatsAppIncoming({
   text?: string;
   buttonId?: string;
   mediaType?: string;
-}): Promise<WhatsAppReply> {
-  /* ---- Handle payment screenshots, images, voice notes ---- */
+}): Promise<WhatsAppReply | WhatsAppReply[]> {
+  const raw = (buttonId || text).trim();
+  const input = raw.toLowerCase();
+
+  if (input === "menu_home" || input === "menu" || input === "hi" || input === "salam") {
+    return buildWelcomeMenu();
+  }
+
+  /* ---- Check active order session (including payment screenshot uploads) ---- */
+  const orderReply = await handleOrderFlow(phone, raw, mediaType);
+  if (orderReply) return orderReply;
+
+  /* ---- Handle standalone payment screenshots, images, voice notes ---- */
   if (mediaType && !text && !buttonId) {
     return {
       type: "buttons",
@@ -157,17 +180,6 @@ export async function handleWhatsAppIncoming({
       ],
     };
   }
-
-  const raw = (buttonId || text).trim();
-  const input = raw.toLowerCase();
-
-  if (input === "menu_home" || input === "menu" || input === "hi" || input === "salam") {
-    return buildWelcomeMenu();
-  }
-
-  /* ---- Check active order session or order start ---- */
-  const orderReply = await handleOrderFlow(phone, raw);
-  if (orderReply) return orderReply;
 
   /* ---- COD confirmation buttons (from website orders) ---- */
   if (input.startsWith("confirm_")) {

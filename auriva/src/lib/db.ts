@@ -1091,3 +1091,19 @@ export async function deleteWhatsAppSession(phone: string): Promise<void> {
   const db = await ensureDb();
   await db.execute({ sql: "DELETE FROM whatsapp_sessions WHERE phone = ?", args: [phone] });
 }
+
+export async function appendOrderNote(orderNumber: string, extraNote: string): Promise<void> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT notes FROM orders WHERE order_number = ?",
+    args: [orderNumber],
+  });
+  const row = res.rows[0];
+  if (!row) return;
+  const current = String(row.notes || "").trim();
+  const updated = current ? `${current} | ${extraNote}` : extraNote;
+  await db.execute({
+    sql: "UPDATE orders SET notes = ?, updated_at = CURRENT_TIMESTAMP WHERE order_number = ?",
+    args: [updated, orderNumber],
+  });
+}

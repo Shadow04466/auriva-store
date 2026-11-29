@@ -14,10 +14,12 @@ import {
   getWhatsAppSession,
   saveWhatsAppSession,
   deleteWhatsAppSession,
+  appendOrderNote,
 } from "./db";
 
 export type WhatsAppReply =
   | { type: "text"; body: string }
+  | { type: "image"; imageUrl: string; caption?: string }
   | { type: "buttons"; body: string; buttons: { id: string; title: string }[] }
   | {
       type: "list";
@@ -36,7 +38,8 @@ export type FlowStep =
   | "await_address"
   | "await_coupon"
   | "await_payment"
-  | "await_confirm";
+  | "await_confirm"
+  | "await_payment_ss";
 
 interface CartItem {
   product_id: number;
@@ -55,6 +58,7 @@ export interface OrderSession {
   address: string;
   coupon_code: string;
   payment_method: string;
+  pending_order_number?: string;
 }
 
 const CITY_ALIASES: Record<string, string> = {
@@ -187,8 +191,9 @@ function getPaymentInstructions(method: string, orderNumber: string, totalPkr: n
 
 export async function handleOrderFlow(
   phone: string,
-  input: string
-): Promise<WhatsAppReply | null> {
+  input: string,
+  mediaType = ""
+): Promise<WhatsAppReply | WhatsAppReply[] | null> {
   const text = input.trim();
   const lower = text.toLowerCase();
 
@@ -540,6 +545,7 @@ export async function handleOrderFlow(
       const shipping = subtotal >= settings.free_shipping_threshold_pkr ? 0 : cityRate;
       const total = Math.max(0, subtotal - discount + shipping);
 
+      const isOnlinePayment = !chosen.toLowerCase().includes("cod");
       const summaryLines = [
         "📦 *Order Summary — Confirm Karein*",
         "",
@@ -555,12 +561,14 @@ export async function handleOrderFlow(
         `👤 ${session.customer_name}`,
         `📍 ${session.address}, ${session.city}`,
         `📱 ${session.phone}`,
-        `💳 ${session.payment_method}`,
-        "",
-        "Neeche *Confirm Order* dabayein:"
+        `💳 ${session.payment_method}`
       );
+      if (isOnlinePayment) {
+        summaryLines.push(getPaymentInstructions(chosen, "Order Confirm ke baad", total));
+      }
+      summaryLines.push("", "Neeche *Confirm Order* dabayein:");
 
-      return {
+      const confirmMsg: WhatsAppReply = {
         type: "buttons",
         body: summaryLines.join("\n"),
         buttons: [
@@ -568,6 +576,20 @@ export async function handleOrderFlow(
           { id: "ORDER_CANCEL", title: "❌ Cancel Order" },
         ],
       };
+
+      const qrUrl = process.env.PAYMENT_QR_IMAGE_URL?.trim();
+      if (isOnlinePayment && qrUrl) {
+        return [
+          {
+            type: "image",
+            imageUrl: qrUrl,
+            caption: `AURIVA ${chosen} QR / Account — PKR ${total.toLocaleString()}`,
+          },
+          confirmMsg,
+        ];
+      }
+
+      return confirmMsg;
     }
 
     /* ---- STEP 9: Confirm ---- */
@@ -589,13 +611,39 @@ export async function handleOrderFlow(
             })),
           });
 
-          await deleteWhatsAppSession(phone);
+          const isOnlinePayment = !order.payment_method.toLowerCase().includes("cod");
+          if (isOnlinePayment) {
+            session.step = "await_payment_ss";
+            session.pending_order_number = order.order_number;
+            await persistSession(phone, session);
 
-          const payInfo = getPaymentInstructions(
-            order.payment_method,
-            order.order_number,
-            order.total_pkr
-          );
+            const payInfo = getPaymentInstructions(
+              order.payment_method,
+              order.order_number,
+              order.total_pkr
+            );
+
+            return {
+              type: "buttons",
+              body: [
+                "🎉 *Order Confirm Ho Gaya!*",
+                "",
+                `📦 Order Number: *${order.order_number}*`,
+                `💰 Total: *PKR ${order.total_pkr.toLocaleString()}*`,
+                `💳 Payment: *${order.payment_method}*`,
+                payInfo,
+                "",
+                "📸 *Payment Verify karne ke liye please payment ka Screenshot (SS) isi chat mein bhejein!*",
+              ]
+                .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
+                .join("\n"),
+              buttons: [
+                { id: "SS_LATER", title: "⏳ Baad Mein Bhejun" },
+              ],
+            };
+          }
+
+          await deleteWhatsAppSession(phone);
 
           return {
             type: "text",
@@ -606,15 +654,12 @@ export async function handleOrderFlow(
               `💰 Total: *PKR ${order.total_pkr.toLocaleString()}*`,
               `💳 Payment: *${order.payment_method}*`,
               `🚚 Status: *Pending*`,
-              payInfo,
               "",
               "Quality check ke baad jald dispatch kar diya jayega.",
               `Order track karne ke liye *${order.order_number}* bhejein.`,
               "",
               "Shukriya AURIVA se shopping karne ka! 🌸",
-            ]
-              .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
-              .join("\n"),
+            ].join("\n"),
           };
         } catch (err) {
           await deleteWhatsAppSession(phone);
@@ -636,6 +681,40 @@ export async function handleOrderFlow(
           { id: "ORDER_CONFIRM", title: "✅ Confirm Order" },
           { id: "ORDER_CANCEL", title: "❌ Cancel Order" },
         ],
+      };
+    }
+
+    /* ---- STEP 10: Await Payment Screenshot ---- */
+    case "await_payment_ss": {
+      if (lower === "ss_later" || lower === "later" || lower === "baad mein") {
+        const orderNum = session.pending_order_number || "";
+        await deleteWhatsAppSession(phone);
+        return {
+          type: "text",
+          body: `Theek hai! Jab payment kar dein toh isi chat mein screenshot bhej dijiyega (Order: *${orderNum}*). 🌸`,
+        };
+      }
+
+      if (mediaType === "image" || mediaType === "document") {
+        const orderNum = session.pending_order_number || "";
+        if (orderNum) {
+          await appendOrderNote(orderNum, "Payment SS received via WhatsApp");
+        }
+        await deleteWhatsAppSession(phone);
+        return {
+          type: "buttons",
+          body: `✅ *Shukriya!* Order *${orderNum}* ka payment screenshot receive ho gaya hai.\n\nHamari team payment verify karke aapka order jald dispatch kar degi! 🌸`,
+          buttons: [
+            { id: "MENU_ORDER", title: "🛒 New Order" },
+            { id: "MENU_HOME", title: "🏠 Main Menu" },
+          ],
+        };
+      }
+
+      return {
+        type: "buttons",
+        body: `📸 Please Order *${session.pending_order_number}* ki payment ka *Screenshot (photo)* yahan bhejein, ya *Baad Mein Bhejun* dabayein:`,
+        buttons: [{ id: "SS_LATER", title: "⏳ Baad Mein Bhejun" }],
       };
     }
 
