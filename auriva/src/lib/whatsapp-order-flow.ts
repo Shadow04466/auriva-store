@@ -536,11 +536,10 @@ export async function handleOrderFlow(
         type: "buttons",
         body: t(
           lang,
-          "✅ Address saved\n\n🎟️ Do you have a *Coupon Code*? (Use *AURIVA10* for 10% off on PKR 3,000+ orders)",
-          "✅ Address saved\n\n🎟️ Kya aap ke paas koi *Coupon Code* hai? (PKR 3,000+ orders par *AURIVA10* se 10% off milta hai)"
+          "✅ Address saved\n\n🎟️ Do you have a *Coupon Code*? If yes, type it below — or tap *Skip Coupon*:",
+          "✅ Address saved\n\n🎟️ Kya aap ke paas koi *Coupon Code* hai? Agar hai toh neeche likhein — warna *Skip Karein* dabayein:"
         ),
         buttons: [
-          { id: "COUPON_AURIVA10", title: "🎟️ Apply AURIVA10" },
           { id: "COUPON_SKIP", title: t(lang, "➡️ Skip Coupon", "➡️ Skip Karein") },
         ],
       };
@@ -551,8 +550,7 @@ export async function handleOrderFlow(
       let couponNote = "";
 
       if (!["coupon_skip", "skip", "no", "nahi"].includes(lower)) {
-        const candidate =
-          lower === "coupon_auriva10" ? "AURIVA10" : text.trim().toUpperCase();
+        const candidate = text.trim().toUpperCase();
         const subtotal = session.cart.reduce((s, c) => s + c.price_pkr * c.quantity, 0);
         const check = await validateCoupon(candidate, subtotal);
         if (!check.valid) {
@@ -560,11 +558,10 @@ export async function handleOrderFlow(
             type: "buttons",
             body: `⚠️ ${check.message}\n\n${t(
               lang,
-              "Type another coupon code or tap *Skip Coupon*:",
-              "Koi aur coupon code likhein ya *Skip Karein* dabayein:"
+              "Type a valid coupon code or tap *Skip Coupon*:",
+              "Sahi coupon code likhein ya *Skip Karein* dabayein:"
             )}`,
             buttons: [
-              { id: "COUPON_AURIVA10", title: "🎟️ Try AURIVA10" },
               { id: "COUPON_SKIP", title: t(lang, "➡️ Skip Coupon", "➡️ Skip Karein") },
             ],
           };
