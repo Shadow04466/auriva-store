@@ -240,7 +240,8 @@ export async function handleOrderFlow(
   phone: string,
   input: string,
   mediaType = "",
-  lang: BotLang = "ur"
+  lang: BotLang = "ur",
+  mediaId = ""
 ): Promise<WhatsAppReply | WhatsAppReply[] | null> {
   const text = input.trim();
   const lower = text.toLowerCase();
@@ -803,7 +804,10 @@ export async function handleOrderFlow(
       if (mediaType === "image" || mediaType === "document") {
         const orderNum = session.pending_order_number || "";
         if (orderNum) {
-          await appendOrderNote(orderNum, "Payment SS received via WhatsApp");
+          const tag = mediaId
+            ? `Payment SS received via WhatsApp [SS_MEDIA:${mediaId}]`
+            : "Payment SS received via WhatsApp";
+          await appendOrderNote(orderNum, tag);
         }
         await deleteWhatsAppSession(phone);
         return {

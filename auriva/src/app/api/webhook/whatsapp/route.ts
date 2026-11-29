@@ -34,12 +34,14 @@ export async function POST(req: NextRequest) {
         !text && !buttonId && message.type && message.type !== "text"
           ? String(message.type)
           : "";
+      const mediaId = String(message.image?.id || message.document?.id || "");
 
       const reply = await handleWhatsAppIncoming({
         phone: from,
         text,
         buttonId,
         mediaType,
+        mediaId,
       });
 
       const replies = Array.isArray(reply) ? reply : [reply];

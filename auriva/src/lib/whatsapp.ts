@@ -1,4 +1,5 @@
 import {
+  attachPaymentScreenshotToLatestOrder,
   getOrderByNumber,
   getProducts,
   getWhatsAppLang,
@@ -192,11 +193,13 @@ export async function handleWhatsAppIncoming({
   text = "",
   buttonId = "",
   mediaType = "",
+  mediaId = "",
 }: {
   phone?: string;
   text?: string;
   buttonId?: string;
   mediaType?: string;
+  mediaId?: string;
 }): Promise<WhatsAppReply | WhatsAppReply[]> {
   const raw = (buttonId || text).trim();
   const input = raw.toLowerCase();
@@ -229,11 +232,30 @@ export async function handleWhatsAppIncoming({
   }
 
   /* ---- Check active order session (including payment screenshot uploads) ---- */
-  const orderReply = await handleOrderFlow(phone, raw, mediaType, lang);
+  const orderReply = await handleOrderFlow(phone, raw, mediaType, lang, mediaId);
   if (orderReply) return orderReply;
 
   /* ---- Handle standalone payment screenshots, images, voice notes ---- */
   if (mediaType && !text && !buttonId) {
+    const matchedOrder =
+      mediaType === "image" || mediaType === "document"
+        ? await attachPaymentScreenshotToLatestOrder(phone, mediaId)
+        : null;
+
+    if (matchedOrder) {
+      return {
+        type: "buttons",
+        body:
+          lang === "en"
+            ? `✅ *Thank you!* Your payment screenshot has been attached to Order *${matchedOrder}*.\n\nOur team will verify it and dispatch your order shortly! 🌸`
+            : `✅ *Shukriya!* Aapka payment screenshot Order *${matchedOrder}* ke saath attach ho gaya hai.\n\nHamari team verify karke jald dispatch kar degi! 🌸`,
+        buttons: [
+          { id: "MENU_ORDER", title: "🛒 New Order" },
+          { id: "MENU_HOME", title: "🏠 Main Menu" },
+        ],
+      };
+    }
+
     return {
       type: "buttons",
       body:

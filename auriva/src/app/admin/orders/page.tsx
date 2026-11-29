@@ -100,7 +100,14 @@ export default function AdminOrdersPage() {
                         <span className="text-[#A39482]">{o.phone}</span>
                       </td>
                       <td className="px-4 py-3">{o.city}</td>
-                      <td className="px-4 py-3">{o.payment_method}</td>
+                      <td className="px-4 py-3">
+                        <span>{o.payment_method}</span>
+                        {o.notes && o.notes.includes("Payment SS received") && (
+                          <span className="ml-2 inline-block px-2 py-0.5 bg-green-100 text-green-800 text-[10px] rounded font-medium">
+                            📸 SS Received
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-right">PKR {Number(o.total_pkr).toLocaleString()}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2 py-0.5 text-[10px] uppercase tracking-wider rounded ${STATUS_COLORS[o.status] || ""}`}>
@@ -131,7 +138,24 @@ export default function AdminOrdersPage() {
                             ))}
                           </div>
                           {o.coupon_code && <p className="mt-2 text-xs text-[#8C9583]">Coupon: {o.coupon_code} (-PKR {Number(o.discount_pkr).toLocaleString()})</p>}
-                          {o.notes && <p className="mt-2 text-xs text-[#A39482]">Note: {o.notes}</p>}
+                          {o.notes && <p className="mt-2 text-xs text-[#A39482]">Note: {o.notes.replace(/\s*\[SS_MEDIA:[^\]]+\]/g, "")}</p>}
+                          {(() => {
+                            const match = o.notes?.match(/\[SS_MEDIA:([a-zA-Z0-9_-]+)\]/);
+                            if (!match) return null;
+                            const mediaUrl = `/api/admin/whatsapp-media/${match[1]}`;
+                            return (
+                              <div className="mt-3">
+                                <p className="text-xs font-medium text-[#302720] mb-1.5">Payment Screenshot:</p>
+                                <a href={mediaUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
+                                  <img
+                                    src={mediaUrl}
+                                    alt={`Payment screenshot for ${o.order_number}`}
+                                    className="max-w-xs max-h-64 border border-[#D8C5A5] bg-[#F8F5EF] object-contain"
+                                  />
+                                </a>
+                              </div>
+                            );
+                          })()}
                         </td>
                       </tr>
                     )}

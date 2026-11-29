@@ -1136,3 +1136,50 @@ export async function setWhatsAppLang(phone: string, lang: "en" | "ur"): Promise
     args: [phone, lang],
   });
 }
+
+export async function attachPaymentScreenshotToLatestOrder(
+  phone: string,
+  mediaId: string
+): Promise<string | null> {
+  const db = await ensureDb();
+  const digits = phone.replace(/\D/g, "").slice(-10);
+  if (!digits) return null;
+  const res = await db.execute({
+    sql: "SELECT order_number, phone, payment_method, status FROM orders WHERE status = 'Pending' ORDER BY id DESC LIMIT 20",
+    args: [],
+  });
+  const match = res.rows.find((r) => {
+    const orderDigits = String(r.phone || "").replace(/\D/g, "");
+    const method = String(r.payment_method || "").toLowerCase();
+    return orderDigits.endsWith(digits) && !method.includes("cod");
+  });
+  if (!match) return null;
+  const orderNumber = String(match.order_number);
+  const tag = mediaId ? `Payment SS received via WhatsApp [SS_MEDIA:${mediaId}]` : "Payment SS received via WhatsApp";
+  await appendOrderNote(orderNumber, tag);
+  return orderNumber;
+}
+
+export async function getOrdersNeedingPaymentReminder(): Promise<
+  { order_number: string; customer_name: string; phone: string; payment_method: string; total_pkr: number }[]
+> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT order_number, customer_name, phone, payment_method, total_pkr
+          FROM orders
+          WHERE status = 'Pending'
+            AND LOWER(payment_method) NOT LIKE '%cod%'
+            AND (notes IS NULL OR (notes NOT LIKE '%Payment SS received%' AND notes NOT LIKE '%SS_REMINDER_SENT%'))
+            AND created_at <= datetime('now', '-12 hours')
+          ORDER BY id ASC
+          LIMIT 25`,
+    args: [],
+  });
+  return res.rows.map((r) => ({
+    order_number: String(r.order_number),
+    customer_name: String(r.customer_name),
+    phone: String(r.phone),
+    payment_method: String(r.payment_method),
+    total_pkr: Number(r.total_pkr),
+  }));
+}
