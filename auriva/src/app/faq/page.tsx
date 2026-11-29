@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { getFaqs } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Answers to common questions about AURIVA unstitched suits, delivery across Pakistan, and returns.",
+  description: "Answers to common questions about AURIVA suits, delivery across Pakistan, and returns.",
 };
 
 export const dynamic = "force-dynamic";

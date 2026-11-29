@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Link from "next/link";
 import { AurivaMonogram, AurivaWordmark } from "./Logo";
 
@@ -15,7 +15,7 @@ export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
             Elegance, Woven in Tradition.
           </p>
           <p className="text-sm text-[#F8F5EF]/75 leading-relaxed">
-            Premium Pakistani women&apos;s unstitched clothing crafted for timeless grace across Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi.
+            Premium Pakistani women&apos;s clothing crafted for timeless grace across Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi.
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
       </div>
 
       <div className="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F8F5EF]/65">
-        <p>© 2026 AURIVA. All Rights Reserved.</p>
+        <p>Â© 2026 AURIVA. All Rights Reserved.</p>
         <div className="flex flex-wrap items-center gap-3">
           <span className="border border-[#F8F5EF]/25 px-2.5 py-1">Cash on Delivery</span>
           <span className="border border-[#F8F5EF]/25 px-2.5 py-1">Bank Transfer</span>

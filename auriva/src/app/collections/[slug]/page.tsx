@@ -6,11 +6,11 @@ import { ShopCatalog } from "@/components/ShopCatalog";
 const COLLECTION_META: Record<string, { title: string; subtitle: string }> = {
   "new-arrivals": {
     title: "New Arrivals",
-    subtitle: "Freshly curated Pakistani unstitched lawn, cotton, and festive ensembles for the new season.",
+    subtitle: "Freshly curated Pakistani lawn, cotton, and festive ensembles for the new season.",
   },
   "best-sellers": {
     title: "Best Sellers",
-    subtitle: "Our most admired unstitched 2-piece and 3-piece designs across Pakistan.",
+    subtitle: "Our most admired 2-piece and 3-piece designs across Pakistan.",
   },
   lawn: {
     title: "Lawn Collection",
@@ -18,15 +18,15 @@ const COLLECTION_META: Record<string, { title: string; subtitle: string }> = {
   },
   premium: {
     title: "Premium Collection",
-    subtitle: "Elevated embroidered chiffon, jacquard, and silk-blend unstitched edits.",
+    subtitle: "Elevated embroidered chiffon, jacquard, and silk-blend edits.",
   },
   "3-piece": {
     title: "3-Piece Collection",
-    subtitle: "Complete unstitched 3-piece suits with shirt, trouser, and coordinated dupatta.",
+    subtitle: "Complete 3-piece suits with shirt, trouser, and coordinated dupatta.",
   },
   "2-piece": {
     title: "2-Piece Collection",
-    subtitle: "Minimalist unstitched 2-piece shirt and trouser ensembles for everyday refinement.",
+    subtitle: "Minimalist 2-piece shirt and trouser ensembles for everyday refinement.",
   },
 };
 

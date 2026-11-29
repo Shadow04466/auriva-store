@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -138,7 +138,7 @@ export function Header({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search unstitched suits, fabric, or product code..."
+              placeholder="Search suits, fabric, or product code..."
               className="flex-1 bg-[#F8F5EF] border border-[#D8C5A5] px-4 py-2 text-sm text-[#302720] placeholder:text-[#A39482] focus:outline-none focus:border-[#302720]"
               autoFocus
             />

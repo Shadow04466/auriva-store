@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { getSettings } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Return & Exchange Policy",
-  description: "AURIVA 7-day return and exchange policy for unstitched Pakistani women's suits.",
+  description: "AURIVA 7-day return and exchange policy for Pakistani women's suits.",
 };
 
 export const dynamic = "force-dynamic";

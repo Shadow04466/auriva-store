@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -50,7 +50,7 @@ export default function CartPage() {
       {cart.length === 0 ? (
         <div className="bg-[#F1E9DC]/50 border border-[#D8C5A5]/50 p-12 text-center">
           <p className="font-serif-luxury text-2xl mb-3">Your bag is currently empty</p>
-          <p className="text-xs text-[#A39482] mb-6">Explore our unstitched 2-piece and 3-piece collections.</p>
+          <p className="text-xs text-[#A39482] mb-6">Explore our 2-piece and 3-piece collections.</p>
           <Link
             href="/shop"
             className="inline-block px-7 py-3 bg-[#302720] text-[#F8F5EF] text-xs tracking-[0.18em] uppercase"

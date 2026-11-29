@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import type { Product } from "@/lib/types";
@@ -8,8 +8,8 @@ export function ShopCatalog({
   initialProducts,
   initialCategory = "all",
   initialSearch = "",
-  title = "All Unstitched Collections",
-  subtitle = "Thoughtfully curated Pakistani 2-piece and 3-piece unstitched ensembles.",
+  title = "All Collections",
+  subtitle = "Thoughtfully curated Pakistani 2-piece and 3-piece ensembles.",
 }: {
   initialProducts: Product[];
   initialCategory?: string;
@@ -90,8 +90,8 @@ export function ShopCatalog({
           className="bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2 text-xs text-[#302720]"
         >
           <option value="all">All Suit Types</option>
-          <option value="3-Piece">3-Piece Unstitched</option>
-          <option value="2-Piece">2-Piece Unstitched</option>
+          <option value="3-Piece">3-Piece Luxury</option>
+          <option value="2-Piece">2-Piece Luxury</option>
         </select>
         <div className="flex items-center gap-2 bg-[#F8F5EF] border border-[#D8C5A5] px-3.5 py-2 text-xs">
           <span className="text-[#A39482] whitespace-nowrap">Max PKR {maxPrice.toLocaleString()}</span>

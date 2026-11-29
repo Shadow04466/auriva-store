@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About AURIVA",
-  description: "Discover AURIVA — Pakistani women's unstitched fashion rooted in tradition and designed for modern elegance.",
+  description: "Discover AURIVA â€” Pakistani women's fashion rooted in tradition and designed for modern elegance.",
 };
 
 export default function AboutPage() {
@@ -22,13 +22,13 @@ export default function AboutPage() {
         />
         <div className="space-y-5 text-sm sm:text-base text-[#302720]/85 leading-relaxed">
           <p>
-            Born in Faisalabad — the textile heart of Pakistan — <strong>AURIVA</strong> was founded with a clear purpose: to bring refined, quality-checked unstitched Pakistani fashion directly to women who value understated luxury.
+            Born in Faisalabad â€” the textile heart of Pakistan â€” <strong>AURIVA</strong> was founded with a clear purpose: to bring refined, quality-checked Pakistani fashion directly to women who value understated luxury.
           </p>
           <p>
             Every 2-piece and 3-piece ensemble undergoes careful fabric inspection before it reaches your wardrobe. From breathable 90/70 summer lawn to textured cotton jacquard and festive chiffon, we prioritize authentic craftsmanship, generous fabric cutting, and timeless palettes.
           </p>
           <p>
-            Whether you are in Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, or anywhere across Pakistan, AURIVA delivers thoughtfully packaged unstitched suits straight to your doorstep.
+            Whether you are in Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, or anywhere across Pakistan, AURIVA delivers thoughtfully packaged suits straight to your doorstep.
           </p>
           <Link
             href="/shop"

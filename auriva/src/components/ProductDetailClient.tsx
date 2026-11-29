@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -84,7 +84,7 @@ export function ProductDetailClient({
       {/* Right: Product Info */}
       <div className="lg:col-span-5">
         <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">
-          {product.collection_tag} · {product.product_code}
+          {product.collection_tag} Â· {product.product_code}
         </p>
         <h1 className="font-serif-luxury text-3xl sm:text-4xl text-[#302720] mb-3">{product.name}</h1>
 
@@ -96,7 +96,7 @@ export function ProductDetailClient({
         </div>
 
         <p className="text-xs tracking-[0.14em] uppercase mb-5 text-[#8C9583]">
-          {product.stock > 0 ? "In Stock — Ready for Quality Check & Dispatch" : "Currently Out of Stock"}
+          {product.stock > 0 ? "In Stock â€” Ready for Quality Check & Dispatch" : "Currently Out of Stock"}
         </p>
 
         <p className="text-sm text-[#302720]/85 leading-relaxed mb-6">{product.description}</p>
@@ -167,7 +167,7 @@ export function ProductDetailClient({
               <span className="text-xs text-[#A39482]">+</span>
             </summary>
             <p className="mt-2.5 text-xs text-[#302720]/80 leading-relaxed">
-              Code: {product.product_code} · Unstitched {product.suit_type} · {product.print_details || "Curated seasonal finish"}.
+              Code: {product.product_code} Â· {product.suit_type} Â· {product.print_details || "Curated seasonal finish"}.
               {product.embroidery_details ? ` Embroidery: ${product.embroidery_details}.` : ""}
             </p>
           </details>
@@ -210,7 +210,7 @@ export function ProductDetailClient({
                 <div key={rev.id} className="bg-[#F1E9DC]/50 p-4 border border-[#D8C5A5]/40 text-xs">
                   <div className="flex justify-between mb-1">
                     <span className="font-semibold">{rev.author_name} ({rev.city})</span>
-                    <span>{"★".repeat(rev.rating)}</span>
+                    <span>{"â˜…".repeat(rev.rating)}</span>
                   </div>
                   <p className="text-[#302720]/80">{rev.comment}</p>
                 </div>

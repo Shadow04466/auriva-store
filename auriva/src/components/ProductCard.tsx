@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export function ProductCard({
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
           <img
             src={product.images[0] || "/images/prod-mahoor-1.svg"}
-            alt={`${product.name} - ${product.suit_type} Pakistani unstitched suit`}
+            alt={`${product.name} - ${product.suit_type} Pakistani suit`}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             loading="lazy"
           />
@@ -81,7 +81,7 @@ export function ProductCard({
 
       <div className="flex-1 flex flex-col">
         <p className="text-[10px] tracking-[0.16em] uppercase text-[#A39482] mb-1">
-          {product.suit_type} · {product.color}
+          {product.suit_type} Â· {product.color}
         </p>
         <Link
           href={`/products/${product.slug}`}

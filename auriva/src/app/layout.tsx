@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
@@ -24,29 +24,29 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AURIVA — Premium Pakistani Women's Unstitched Fashion",
+    default: "AURIVA â€” Premium Pakistani Women's Fashion",
     template: "%s | AURIVA",
   },
   description:
-    "Discover AURIVA — luxury Pakistani women's unstitched 2-piece and 3-piece lawn, cotton, and festive ensembles. Nationwide Cash on Delivery across Pakistan.",
+    "Discover AURIVA â€” luxury Pakistani women's 2-piece and 3-piece lawn, cotton, and festive ensembles. Nationwide Cash on Delivery across Pakistan.",
   keywords: [
-    "Pakistani unstitched suits",
+    "Pakistani suits",
     "Women's lawn suits Pakistan",
-    "3 piece unstitched suits",
+    "3 piece suits",
     "Premium Pakistani lawn",
-    "Unstitched dresses online Pakistan",
+    "dresses online Pakistan",
     "Pakistani women's fashion",
     "Luxury lawn suits Pakistan",
   ],
   openGraph: {
     type: "website",
     siteName: "AURIVA",
-    title: "AURIVA — Elegance, Woven in Tradition.",
-    description: "Premium Pakistani women's unstitched clothing delivered across Pakistan.",
+    title: "AURIVA â€” Elegance, Woven in Tradition.",
+    description: "Premium Pakistani women's clothing delivered across Pakistan.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AURIVA — Premium Pakistani Women's Fashion",
+    title: "AURIVA â€” Premium Pakistani Women's Fashion",
     description: "Elegance, Woven in Tradition.",
   },
   icons: {

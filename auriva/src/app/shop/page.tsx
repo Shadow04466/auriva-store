@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { getProducts } from "@/lib/db";
 import { ShopCatalog } from "@/components/ShopCatalog";
 
 export const metadata: Metadata = {
-  title: "Shop All Unstitched Suits",
+  title: "Shop All Suits",
   description:
-    "Browse AURIVA's complete collection of Pakistani women's unstitched 2-piece and 3-piece lawn, cotton, and festive suits.",
+    "Browse AURIVA's complete collection of Pakistani women's 2-piece and 3-piece lawn, cotton, and festive suits.",
 };
 
 export const dynamic = "force-dynamic";

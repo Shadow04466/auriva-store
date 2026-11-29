@@ -1,4 +1,4 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createClient, type Client, type InValue } from "@libsql/client";
@@ -201,12 +201,12 @@ async function seedIfEmpty(db: Client) {
   const catRes = await db.execute("SELECT COUNT(*) as c FROM categories");
   if (Number(catRes.rows[0]?.c || 0) === 0) {
     const cats: InValue[][] = [
-      ["3 Piece Suits", "3-piece", "Complete unstitched 3-piece ensembles with shirt, trouser, and dupatta.", "/images/cat-3piece.svg", 1],
-      ["2 Piece Suits", "2-piece", "Effortless everyday unstitched 2-piece shirt and trouser pairings.", "/images/cat-2piece.svg", 2],
+      ["3 Piece Suits", "3-piece", "Complete 3-piece ensembles with shirt, trouser, and dupatta.", "/images/cat-3piece.svg", 1],
+      ["2 Piece Suits", "2-piece", "Effortless everyday 2-piece shirt and trouser pairings.", "/images/cat-2piece.svg", 2],
       ["Lawn Collection", "lawn", "Breathable, finely woven Pakistani lawn tailored for warm seasons.", "/images/cat-lawn.svg", 3],
-      ["Premium Collection", "premium", "Elevated embroidered and jacquard unstitched edits for festive occasions.", "/images/cat-premium.svg", 4],
+      ["Premium Collection", "premium", "Elevated embroidered and jacquard edits for festive occasions.", "/images/cat-premium.svg", 4],
       ["New Arrivals", "new-arrivals", "Latest seasonal drops curated for modern elegance.", "/images/cat-new.svg", 5],
-      ["Best Sellers", "best-sellers", "Our most sought-after unstitched designs across Pakistan.", "/images/cat-best.svg", 6],
+      ["Best Sellers", "best-sellers", "Our most sought-after designs across Pakistan.", "/images/cat-best.svg", 6],
     ];
     for (const c of cats) {
       await db.execute({
@@ -231,9 +231,9 @@ async function seedIfEmpty(db: Client) {
         5450,
         4850,
         18,
-        "Refined warm ivory unstitched 3-piece lawn ensemble featuring delicate botanical threadwork and a flowing chiffon dupatta.",
+        "Refined warm ivory 3-piece lawn ensemble featuring delicate botanical threadwork and a flowing chiffon dupatta.",
         "Fine Combed Lawn",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Cotton Cambric (2.5 Meters)",
         "Crinkle Chiffon Printed Dupatta (2.5 Meters)",
         "Tonal neckline and daman thread embroidery",
@@ -255,7 +255,7 @@ async function seedIfEmpty(db: Client) {
         12,
         "Lustrous champagne self-jacquard shirt paired with a woven organza dupatta for understated festive elegance.",
         "Self-Woven Cotton Jacquard",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Cotton Silk Trouser (2.5 Meters)",
         "Woven Zari Organza Dupatta (2.5 Meters)",
         "Delicate embroidered organza border patti",
@@ -277,10 +277,10 @@ async function seedIfEmpty(db: Client) {
         24,
         "Airy muted sage 3-piece printed lawn crafted for graceful daytime wear with soft contrast borders.",
         "90/70 Pure Lawn",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Lawn Trouser (2.5 Meters)",
         "Soft Voile Lawn Dupatta (2.5 Meters)",
-        "Unembroidered — clean printed finish",
+        "Unembroidered â€” clean printed finish",
         "Hand-inspired Mughal floral border print",
         JSON.stringify(["/images/prod-mehr-1.svg", "/images/prod-mehr-2.svg"]),
         1, 0, 1,
@@ -297,9 +297,9 @@ async function seedIfEmpty(db: Client) {
         2950,
         null,
         20,
-        "Minimalist deep espresso 2-piece unstitched cotton suit designed for effortless tailored silhouettes.",
+        "Minimalist deep espresso 2-piece cotton suit designed for effortless tailored silhouettes.",
         "Combed Cotton",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Matching Combed Cotton Trouser (2.5 Meters)",
         "Not included (2-Piece Suit)",
         "Minimal tonal sleeve motif",
@@ -319,9 +319,9 @@ async function seedIfEmpty(db: Client) {
         7850,
         7200,
         9,
-        "Sophisticated warm taupe unstitched 3-piece festive suit with intricate resham embroidery and raw silk trouser.",
+        "Sophisticated warm taupe 3-piece festive suit with intricate resham embroidery and raw silk trouser.",
         "Embroidered Pure Chiffon",
-        "2.75 Meters (Unstitched)",
+        "2.75 Meters",
         "Dyed Raw Silk Trouser (2.5 Meters)",
         "Embroidered Chiffon Dupatta (2.5 Meters)",
         "Resham and subtle antique zari work on front & sleeves",
@@ -341,9 +341,9 @@ async function seedIfEmpty(db: Client) {
         2690,
         2450,
         30,
-        "Breathable soft cream 2-piece unstitched lawn set ideal for warm afternoons and clean everyday tailoring.",
+        "Breathable soft cream 2-piece lawn set ideal for warm afternoons and clean everyday tailoring.",
         "Printed Summer Lawn",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Cambric Trouser (2.5 Meters)",
         "Not included (2-Piece Suit)",
         "Unembroidered",
@@ -363,9 +363,9 @@ async function seedIfEmpty(db: Client) {
         5150,
         null,
         15,
-        "Structured warm sand cambric 3-piece unstitched suit with a soft silk-blend printed dupatta.",
+        "Structured warm sand cambric 3-piece suit with a soft silk-blend printed dupatta.",
         "Embroidered Cotton Cambric",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Cambric Trouser (2.5 Meters)",
         "Printed Silk-Blend Dupatta (2.5 Meters)",
         "Geometric neckline & sleeve embroidery",
@@ -385,9 +385,9 @@ async function seedIfEmpty(db: Client) {
         6450,
         5950,
         14,
-        "Luminous ivory silk-lawn 3-piece unstitched ensemble crafted for intimate gatherings and evening dinners.",
+        "Luminous ivory silk-lawn 3-piece ensemble crafted for intimate gatherings and evening dinners.",
         "Silk-Lawn Blend",
-        "2.5 Meters (Unstitched)",
+        "2.5 Meters",
         "Dyed Cotton Silk Trouser (2.5 Meters)",
         "Jacquard Silk-Lawn Dupatta (2.5 Meters)",
         "Subtle champagne threadwork on front panel",
@@ -413,10 +413,10 @@ async function seedIfEmpty(db: Client) {
   const faqRes = await db.execute("SELECT COUNT(*) as c FROM faqs");
   if (Number(faqRes.rows[0]?.c || 0) === 0) {
     const faqs = [
-      ["Are all AURIVA outfits unstitched?", "Yes, AURIVA specializes in premium unstitched 2-piece and 3-piece women's suits so you can tailor each ensemble to your exact fit."],
-      ["How long does delivery take across Pakistan?", "Orders are dispatched after quality inspection. Delivery typically takes 2–4 working days in Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi, and 3–5 working days nationwide."],
+      ["Are all AURIVA outfits Luxury?", "Yes, AURIVA specializes in premium 2-piece and 3-piece women's suits so you can tailor each ensemble to your exact fit."],
+      ["How long does delivery take across Pakistan?", "Orders are dispatched after quality inspection. Delivery typically takes 2â€“4 working days in Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi, and 3â€“5 working days nationwide."],
       ["What payment methods are accepted?", "We offer Cash on Delivery (COD) across Pakistan, along with Bank Transfer, Easypaisa, and JazzCash."],
-      ["What is your return and exchange policy?", "Unopened, unused unstitched fabric in its original packaging can be exchanged or returned within 7 days of delivery."],
+      ["What is your return and exchange policy?", "Unopened, unused fabric in its original packaging can be exchanged or returned within 7 days of delivery."],
     ];
     for (let i = 0; i < faqs.length; i += 1) {
       await db.execute({
@@ -460,9 +460,9 @@ async function seedIfEmpty(db: Client) {
         "JazzCash",
       ]),
       return_policy_text:
-        "At AURIVA, every unstitched ensemble is carefully inspected before dispatch. If you receive a damaged or incorrect article, you may request an exchange or return within 7 days of delivery, provided the fabric is unwashed, unstitched, and in its original packaging with tags intact.",
+        "At AURIVA, every ensemble is carefully inspected before dispatch. If you receive a damaged or incorrect article, you may request an exchange or return within 7 days of delivery, provided the fabric is unwashed, Luxury, and in its original packaging with tags intact.",
       shipping_policy_text:
-        "AURIVA delivers nationwide across Pakistan, including Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, and all major cities. Standard delivery takes 2–4 working days for major hubs and 3–5 working days for other cities. Orders above PKR 6,000 qualify for complimentary shipping.",
+        "AURIVA delivers nationwide across Pakistan, including Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, and all major cities. Standard delivery takes 2â€“4 working days for major hubs and 3â€“5 working days for other cities. Orders above PKR 6,000 qualify for complimentary shipping.",
     };
     for (const [k, v] of Object.entries(defaults)) {
       await db.execute({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args: [k, v] });

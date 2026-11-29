@@ -293,6 +293,15 @@ export async function handleOrderFlow(
     return null;
   }
 
+  /* ---- If user taps any Main Menu option while in a session, let main handler handle it ---- */
+  if (
+    lower.startsWith("menu_") &&
+    lower !== "menu_order"
+  ) {
+    await deleteWhatsAppSession(phone);
+    return null;
+  }
+
   const session = await loadSession(phone);
   if (!session) {
     if (text.toUpperCase().startsWith("PROD_")) {
@@ -803,6 +812,11 @@ export async function handleOrderFlow(
             { id: "MENU_HOME", title: "🏠 Main Menu" },
           ],
         };
+      }
+
+      if (lower.includes("assalam") || lower.includes("hello") || lower.includes("help")) {
+        await deleteWhatsAppSession(phone);
+        return null;
       }
 
       return {

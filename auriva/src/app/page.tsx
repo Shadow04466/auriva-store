@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 import { getCategories, getProducts, getSettings } from "@/lib/db";
@@ -28,7 +28,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[78vh]">
           <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-14 lg:py-20 animate-fade-soft">
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#A39482] mb-4">
-              Pakistani Unstitched Edit · 2026
+              Pakistani Edit Â· 2026
             </p>
             <h1 className="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl text-[#302720] leading-[1.1] mb-6">
               {settings.hero_title}
@@ -55,7 +55,7 @@ export default async function HomePage() {
           <div className="lg:col-span-6 relative min-h-[380px] lg:min-h-full bg-[#EAE0D0]">
             <img
               src="/images/hero-editorial.svg"
-              alt="AURIVA Pakistani Women's Unstitched Editorial"
+              alt="AURIVA Pakistani Women's Editorial"
               className="w-full h-full object-cover"
             />
           </div>
