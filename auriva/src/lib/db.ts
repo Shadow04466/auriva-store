@@ -312,7 +312,7 @@ async function seedIfEmpty(db: Client) {
         0, 1, 1,
       ],
       [
-        "sana-cream-linen-2pc",
+        "sana-cream-lawn-2pc",
         "AUR-2P-202",
         "Sana Soft Cream Lawn",
         "2-piece",
@@ -451,7 +451,21 @@ async function seedIfEmpty(db: Client) {
     }
   }
 
-  // Migrate legacy placeholder WhatsApp number if still present in existing DB
+  // Ensure WELCOME10 is enabled alongside AURIVA10
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO coupons (code, discount_type, discount_value, min_order_pkr, active) VALUES (?, ?, ?, ?, ?)",
+    args: ["WELCOME10", "percent", 10, 3000, 1],
+  });
+  await db.execute({
+    sql: "UPDATE coupons SET active = 1 WHERE UPPER(code) = 'WELCOME10'",
+    args: [],
+  });
+
+  // Fix Sana slug from linen to lawn if present in existing DB
+  await db.execute({
+    sql: "UPDATE products SET slug = 'sana-cream-lawn-2pc' WHERE slug = 'sana-cream-linen-2pc'",
+    args: [],
+  });
   await db.execute({
     sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value = '923001234567'",
     args: ["923052837483"],
@@ -724,6 +738,9 @@ export async function validateCoupon(
   subtotalPkr: number
 ): Promise<{ valid: boolean; discountPkr: number; message: string }> {
   const db = await ensureDb();
+  if (!Number.isFinite(subtotalPkr) || subtotalPkr <= 0) {
+    return { valid: false, discountPkr: 0, message: "Invalid order subtotal." };
+  }
   const res = await db.execute({
     sql: "SELECT * FROM coupons WHERE UPPER(code) = UPPER(?) AND active = 1",
     args: [code.trim()],
@@ -735,8 +752,10 @@ export async function validateCoupon(
     return { valid: false, discountPkr: 0, message: `Minimum order of PKR ${minOrder.toLocaleString()} required.` };
   }
   const value = Number(row.discount_value);
-  const discount =
+  const rawDiscount =
     row.discount_type === "percent" ? Math.round((subtotalPkr * value) / 100) : Math.min(value, subtotalPkr);
+  const MAX_COUPON_DISCOUNT_PKR = 5000;
+  const discount = Math.min(rawDiscount, MAX_COUPON_DISCOUNT_PKR, subtotalPkr);
   return { valid: true, discountPkr: discount, message: `Coupon applied (-PKR ${discount.toLocaleString()})` };
 }
 
@@ -815,7 +834,7 @@ export async function createOrder(input: {
   }
 
   const cityRate = settings.city_shipping[input.city] ?? settings.default_shipping_pkr;
-  const shippingPkr = subtotal - discountPkr >= settings.free_shipping_threshold_pkr ? 0 : cityRate;
+  const shippingPkr = subtotal >= settings.free_shipping_threshold_pkr ? 0 : cityRate;
   const totalPkr = Math.max(0, subtotal - discountPkr + shippingPkr);
   const orderNumber = `AUR-${Date.now().toString().slice(-6)}`;
 

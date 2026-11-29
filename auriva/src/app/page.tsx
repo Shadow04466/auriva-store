@@ -15,7 +15,9 @@ export default async function HomePage() {
     getProducts({ onlyBest: true }),
   ]);
   const newArrivals = newArrivalsAll.slice(0, 4);
-  const bestSellers = bestSellersAll.slice(0, 4);
+  const newIds = new Set(newArrivals.map((p) => p.id));
+  const uniqueBest = bestSellersAll.filter((p) => !newIds.has(p.id));
+  const bestSellers = (uniqueBest.length >= 4 ? uniqueBest : [...uniqueBest, ...bestSellersAll.filter((p) => newIds.has(p.id))]).slice(0, 4);
 
   return (
     <div>
@@ -181,7 +183,7 @@ export default async function HomePage() {
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
           {bestSellers.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} preferBadge="best" />
           ))}
         </div>
       </section>

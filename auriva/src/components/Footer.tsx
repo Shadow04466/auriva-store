@@ -59,9 +59,9 @@ export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
             </li>
           </ul>
           <div className="flex items-center gap-4 text-xs tracking-[0.14em] uppercase text-[#D8C5A5]">
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Instagram</a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Facebook</a>
-            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" className="hover:underline">TikTok</a>
+            <a href="https://instagram.com/aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">Instagram</a>
+            <a href="https://facebook.com/aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">Facebook</a>
+            <a href="https://tiktok.com/@aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">TikTok</a>
           </div>
         </div>
       </div>

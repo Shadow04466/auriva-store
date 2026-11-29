@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
 
+  async redirects() {
+    return [
+      {
+        source: "/products/sana-cream-linen-2pc",
+        destination: "/products/sana-cream-lawn-2pc",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {

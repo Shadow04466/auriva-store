@@ -60,9 +60,10 @@ export default function TrackOrderPage() {
           className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-4 py-2.5 text-sm"
         />
         <input
+          required
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Phone Number (Optional verification)"
+          placeholder="Phone Number * (Used at checkout)"
           className="w-full bg-[#F8F5EF] border border-[#D8C5A5] px-4 py-2.5 text-sm"
         />
         <button

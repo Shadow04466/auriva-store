@@ -31,7 +31,7 @@ export default function CheckoutPage() {
     if (initialCoupon) {
       setCouponCode(initialCoupon);
     }
-    fetch("/api/admin/settings")
+    fetch("/api/settings")
       .then((r) => r.json())
       .then((d) => {
         if (d.settings) {
@@ -45,28 +45,45 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!couponCode.trim() || cartSubtotal <= 0) return;
+    if (!couponCode.trim() || cartSubtotal <= 0) {
+      setDiscountPkr(0);
+      setCouponMsg(null);
+      return;
+    }
     fetch("/api/coupons/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: couponCode, subtotalPkr: cartSubtotal }),
+      body: JSON.stringify({
+        code: couponCode,
+        items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      }),
     })
       .then((r) => r.json())
       .then((data) => {
         if (data.valid) {
           setDiscountPkr(data.discountPkr);
           setCouponMsg(data.message);
+        } else {
+          setDiscountPkr(0);
+          setCouponMsg(data.message || "Invalid or expired coupon code.");
         }
       })
       .catch(() => {});
-  }, [cartSubtotal, couponCode]);
+  }, [cart, cartSubtotal, couponCode]);
 
   const applyCoupon = async () => {
-    if (!couponCode.trim()) return;
+    if (!couponCode.trim()) {
+      setDiscountPkr(0);
+      setCouponMsg(null);
+      return;
+    }
     const res = await fetch("/api/coupons/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: couponCode, subtotalPkr: cartSubtotal }),
+      body: JSON.stringify({
+        code: couponCode,
+        items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      }),
     });
     const data = await res.json();
     setCouponMsg(data.message);
@@ -75,7 +92,7 @@ export default function CheckoutPage() {
 
   const cityRate = settings?.city_shipping?.[city] ?? settings?.default_shipping_pkr ?? 250;
   const freeThreshold = settings?.free_shipping_threshold_pkr ?? 6000;
-  const shippingPkr = cartSubtotal - discountPkr >= freeThreshold || cartSubtotal === 0 ? 0 : cityRate;
+  const shippingPkr = cartSubtotal >= freeThreshold || cartSubtotal === 0 ? 0 : cityRate;
   const totalPkr = Math.max(0, cartSubtotal - discountPkr + shippingPkr);
 
   const handleSubmit = async (e: React.FormEvent) => {

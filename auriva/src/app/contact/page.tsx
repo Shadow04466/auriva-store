@@ -41,9 +41,28 @@ export default function ContactPage() {
     <div className="max-w-3xl mx-auto px-4 py-14 sm:py-20">
       <p className="text-[11px] tracking-[0.24em] uppercase text-[#A39482] mb-2">Customer Support</p>
       <h1 className="font-serif-luxury text-4xl text-[#302720] mb-4">Contact AURIVA</h1>
-      <p className="text-sm text-[#302720]/75 mb-8">
-        Have a question about fabric details, sizing/cutting, or an existing order? Send us a message below.
+      <p className="text-sm text-[#302720]/75 mb-6">
+        Have a question about fabric details, sizing/cutting, or an existing order? Send us a message below or reach us directly.
       </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-xs">
+        <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 p-4">
+          <p className="uppercase tracking-[0.16em] text-[#A39482] mb-1">WhatsApp</p>
+          <a href="https://wa.me/923052837483" target="_blank" rel="noopener noreferrer" className="text-[#302720] font-medium hover:underline">
+            +92 305 2837483
+          </a>
+        </div>
+        <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 p-4">
+          <p className="uppercase tracking-[0.16em] text-[#A39482] mb-1">Email</p>
+          <a href="mailto:support@auriva.store" className="text-[#302720] font-medium hover:underline">
+            support@auriva.store
+          </a>
+        </div>
+        <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 p-4">
+          <p className="uppercase tracking-[0.16em] text-[#A39482] mb-1">Studio</p>
+          <p className="text-[#302720] font-medium">Faisalabad, Pakistan</p>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 bg-[#F1E9DC]/60 p-6 sm:p-8 border border-[#D8C5A5]/50">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -11,6 +11,7 @@ export interface CartItem {
   image: string;
   suit_type: string;
   quantity: number;
+  maxStock?: number;
 }
 
 interface StoreContextValue {
@@ -62,16 +63,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (item: Omit<CartItem, "quantity">, qty = 1) => {
+    let hitLimit = false;
     setCart((prev) => {
       const existing = prev.find((i) => i.product_id === item.product_id);
+      const limit = item.maxStock ?? existing?.maxStock;
       if (existing) {
+        const nextQty = existing.quantity + qty;
+        if (limit !== undefined && nextQty > limit) {
+          hitLimit = true;
+          return prev.map((i) =>
+            i.product_id === item.product_id ? { ...i, quantity: limit, maxStock: limit } : i
+          );
+        }
         return prev.map((i) =>
-          i.product_id === item.product_id ? { ...i, quantity: i.quantity + qty } : i
+          i.product_id === item.product_id ? { ...i, quantity: nextQty, maxStock: limit ?? i.maxStock } : i
         );
       }
-      return [...prev, { ...item, quantity: qty }];
+      const clampedQty = limit !== undefined ? Math.min(qty, limit) : qty;
+      if (limit !== undefined && qty > limit) hitLimit = true;
+      return [...prev, { ...item, quantity: clampedQty }];
     });
-    showToast(`${item.name} added to your bag`);
+    showToast(hitLimit ? `Max available stock reached for ${item.name}` : `${item.name} added to your bag`);
   };
 
   const updateQty = (productId: number, qty: number) => {
@@ -79,7 +91,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       removeFromCart(productId);
       return;
     }
-    setCart((prev) => prev.map((i) => (i.product_id === productId ? { ...i, quantity: qty } : i)));
+    setCart((prev) =>
+      prev.map((i) => {
+        if (i.product_id !== productId) return i;
+        const clamped = i.maxStock !== undefined ? Math.min(qty, i.maxStock) : qty;
+        if (i.maxStock !== undefined && qty > i.maxStock) {
+          showToast(`Only ${i.maxStock} available in stock`);
+        }
+        return { ...i, quantity: clamped };
+      })
+    );
   };
 
   const removeFromCart = (productId: number) => {

@@ -3,12 +3,11 @@ import { getAdminAnalytics, getSettings, updateSettings } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
 
 export async function GET() {
-  const settings = await getSettings();
-  const isAdmin = await isAdminAuthenticated();
-  if (isAdmin) {
-    return NextResponse.json({ settings, analytics: await getAdminAnalytics() });
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ settings });
+  const settings = await getSettings();
+  return NextResponse.json({ settings, analytics: await getAdminAnalytics() });
 }
 
 export async function PATCH(req: NextRequest) {

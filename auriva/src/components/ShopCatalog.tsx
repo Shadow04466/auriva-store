@@ -124,7 +124,7 @@ export function ShopCatalog({
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
           {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} preferBadge={category === "best-sellers" ? "best" : "new"} />
           ))}
         </div>
       )}

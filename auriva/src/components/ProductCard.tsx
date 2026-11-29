@@ -6,16 +6,29 @@ import { Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  preferBadge = "new",
+}: {
+  product: Product;
+  preferBadge?: "best" | "new";
+}) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
   const isWishlisted = wishlist.includes(product.id);
   const displayPrice = product.discount_price_pkr ?? product.price_pkr;
 
-  const badge = product.is_new_arrival
-    ? "New Arrival"
-    : product.is_best_seller
-    ? "Best Seller"
-    : null;
+  const badge =
+    preferBadge === "best"
+      ? product.is_best_seller
+        ? "Best Seller"
+        : product.is_new_arrival
+        ? "New Arrival"
+        : null
+      : product.is_new_arrival
+      ? "New Arrival"
+      : product.is_best_seller
+      ? "Best Seller"
+      : null;
 
   return (
     <div className="group flex flex-col">
@@ -56,6 +69,7 @@ export function ProductCard({ product }: { product: Product }) {
               price_pkr: displayPrice,
               image: product.images[0] || "/images/prod-mahoor-1.svg",
               suit_type: product.suit_type,
+              maxStock: product.stock,
             })
           }
           className="absolute bottom-3 left-3 right-3 bg-[#302720]/95 text-[#F8F5EF] py-2.5 text-[11px] tracking-[0.16em] uppercase flex items-center justify-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity disabled:opacity-50"

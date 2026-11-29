@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { createProduct, getProducts } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
 
-// Fields safe to expose publicly (hide stock count and internal DB id)
+// Fields safe to expose publicly (hide stock count, internal DB id, and created_at)
 function sanitizeForPublic(product: Record<string, unknown>) {
-  const { id: _id, stock: _stock, ...rest } = product;
-  void _id; void _stock;
-  return rest;
+  const { id: _id, stock, created_at: _createdAt, ...rest } = product;
+  void _id; void _createdAt;
+  return { ...rest, in_stock: Number(stock || 0) > 0 };
 }
 
 export async function GET(req: NextRequest) {
