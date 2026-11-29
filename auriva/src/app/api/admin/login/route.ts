@@ -83,8 +83,8 @@ export async function POST(req: NextRequest) {
   res.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/admin",
+    sameSite: "lax",
+    path: "/",
     maxAge: 60 * 60 * 8,
   });
   return res;

@@ -11,8 +11,8 @@ export async function POST() {
   res.cookies.set(COOKIE_NAME, "", {
     httpOnly: true,
     secure: true,
-    sameSite: "strict",
-    path: "/admin",
+    sameSite: "lax",
+    path: "/",
     maxAge: 0,
     expires: new Date(0),
   });
@@ -25,8 +25,8 @@ export async function GET() {
   res.cookies.set(COOKIE_NAME, "", {
     httpOnly: true,
     secure: true,
-    sameSite: "strict",
-    path: "/admin",
+    sameSite: "lax",
+    path: "/",
     maxAge: 0,
     expires: new Date(0),
   });
