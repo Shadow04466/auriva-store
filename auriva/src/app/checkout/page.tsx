@@ -97,8 +97,13 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
+    const digits = phone.replace(/\D/g, "");
+    if (!/^(\+?92|0)?3\d{9}$/.test(digits) && !(digits.length >= 10 && digits.length <= 13)) {
+      setError("Please enter a valid Pakistani mobile number (e.g. 0300-1234567).");
+      return;
+    }
+    setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",

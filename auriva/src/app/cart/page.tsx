@@ -14,7 +14,7 @@ export default function CartPage() {
   const [freeThreshold, setFreeThreshold] = useState(6000);
 
   useEffect(() => {
-    fetch("/api/admin/settings")
+    fetch("/api/settings")
       .then((r) => r.json())
       .then((d) => {
         if (d.settings) {
@@ -30,14 +30,17 @@ export default function CartPage() {
     const res = await fetch("/api/coupons/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: coupon, subtotalPkr: cartSubtotal }),
+      body: JSON.stringify({
+        code: coupon,
+        items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
+      }),
     });
     const data = await res.json();
     setCouponMsg(data.message);
     setDiscount(data.valid ? data.discountPkr : 0);
   };
 
-  const estimatedShipping = cartSubtotal - discount >= freeThreshold || cartSubtotal === 0 ? 0 : defaultShipping;
+  const estimatedShipping = cartSubtotal >= freeThreshold || cartSubtotal === 0 ? 0 : defaultShipping;
   const total = Math.max(0, cartSubtotal - discount + estimatedShipping);
 
   return (

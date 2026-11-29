@@ -177,6 +177,13 @@ async function initSchema(db: Client) {
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS login_attempts (
+    ip TEXT PRIMARY KEY,
+    count INTEGER NOT NULL DEFAULT 0,
+    first_try INTEGER NOT NULL,
+    locked_until INTEGER NOT NULL DEFAULT 0
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -470,6 +477,9 @@ async function seedIfEmpty(db: Client) {
     sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value = '923001234567'",
     args: ["923052837483"],
   });
+
+  // Remove any invalid-email test contact messages from earlier audits
+  await db.execute("DELETE FROM contact_messages WHERE email != '' AND email NOT LIKE '%@%.%'");
 }
 
 function mapProduct(row: Record<string, unknown>): Product {
@@ -989,4 +999,60 @@ export async function addContactMessage(input: { name: string; email?: string; p
     args: [input.name, input.email || "", input.phone || "", input.subject || "", input.message],
   });
   return { ok: true };
+}
+
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_LOCKOUT_MS = 30 * 60 * 1000;
+
+export async function checkLoginRateLimit(ip: string): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const db = await ensureDb();
+  const now = Date.now();
+  const res = await db.execute({ sql: "SELECT count, first_try, locked_until FROM login_attempts WHERE ip = ?", args: [ip] });
+  const row = res.rows[0];
+  if (!row) return { allowed: true, retryAfterSec: 0 };
+
+  const lockedUntil = Number(row.locked_until || 0);
+  if (lockedUntil > now) {
+    return { allowed: false, retryAfterSec: Math.ceil((lockedUntil - now) / 1000) };
+  }
+
+  const firstTry = Number(row.first_try || 0);
+  if (now - firstTry > LOGIN_WINDOW_MS) {
+    await db.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+
+  if (Number(row.count || 0) >= LOGIN_MAX_ATTEMPTS) {
+    const newLock = now + LOGIN_LOCKOUT_MS;
+    await db.execute({ sql: "UPDATE login_attempts SET locked_until = ? WHERE ip = ?", args: [newLock, ip] });
+    return { allowed: false, retryAfterSec: Math.ceil(LOGIN_LOCKOUT_MS / 1000) };
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export async function recordLoginFailure(ip: string): Promise<void> {
+  const db = await ensureDb();
+  const now = Date.now();
+  const res = await db.execute({ sql: "SELECT count, first_try FROM login_attempts WHERE ip = ?", args: [ip] });
+  const row = res.rows[0];
+  if (!row || now - Number(row.first_try || 0) > LOGIN_WINDOW_MS) {
+    await db.execute({
+      sql: "INSERT INTO login_attempts (ip, count, first_try, locked_until) VALUES (?, 1, ?, 0) ON CONFLICT(ip) DO UPDATE SET count = 1, first_try = excluded.first_try, locked_until = 0",
+      args: [ip, now],
+    });
+    return;
+  }
+  const nextCount = Number(row.count || 0) + 1;
+  const lockedUntil = nextCount >= LOGIN_MAX_ATTEMPTS ? now + LOGIN_LOCKOUT_MS : 0;
+  await db.execute({
+    sql: "UPDATE login_attempts SET count = ?, locked_until = ? WHERE ip = ?",
+    args: [nextCount, lockedUntil, ip],
+  });
+}
+
+export async function clearLoginAttempts(ip: string): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
 }

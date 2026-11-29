@@ -8,16 +8,18 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, categories, newArrivalsAll, bestSellersAll] = await Promise.all([
+  const [settings, categories, newArrivalsAll, bestSellersAll, allProducts] = await Promise.all([
     getSettings(),
     getCategories(),
     getProducts({ onlyNew: true }),
     getProducts({ onlyBest: true }),
+    getProducts(),
   ]);
   const newArrivals = newArrivalsAll.slice(0, 4);
   const newIds = new Set(newArrivals.map((p) => p.id));
   const uniqueBest = bestSellersAll.filter((p) => !newIds.has(p.id));
-  const bestSellers = (uniqueBest.length >= 4 ? uniqueBest : [...uniqueBest, ...bestSellersAll.filter((p) => newIds.has(p.id))]).slice(0, 4);
+  const remaining = allProducts.filter((p) => !newIds.has(p.id) && !uniqueBest.some((b) => b.id === p.id));
+  const bestSellers = [...uniqueBest, ...remaining].slice(0, 4);
 
   return (
     <div>
@@ -220,7 +222,7 @@ export default async function HomePage() {
           {["/images/ig-1.svg", "/images/ig-2.svg", "/images/ig-3.svg", "/images/ig-4.svg"].map((img, i) => (
             <a
               key={img}
-              href="https://instagram.com"
+              href="https://instagram.com/aurivaofficial"
               target="_blank"
               rel="noopener noreferrer"
               className="group aspect-square overflow-hidden bg-[#F1E9DC]"
