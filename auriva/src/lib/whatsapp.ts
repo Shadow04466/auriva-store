@@ -157,12 +157,12 @@ function buildWelcomeMenu(lang: BotLang): WhatsAppReply {
   if (lang === "en") {
     return {
       type: "list",
-      header: "AURIVA — Unstitched Luxury",
+      header: "AURIVA — Luxury Fashion",
       body: "Welcome to *AURIVA* 🌸\n\nTap *Open Menu* below to choose an option:",
       buttonText: "Open Menu",
       rows: [
         { id: "MENU_ORDER", title: "🛒 Place an Order", description: "Select a suit & order in 1 minute" },
-        { id: "MENU_COLLECTION", title: "✨ New Collection", description: "Browse latest unstitched suits" },
+        { id: "MENU_COLLECTION", title: "✨ New Collection", description: "Browse latest luxury suits" },
         { id: "MENU_FABRIC", title: "🧵 Fabric & Quality", description: "Lawn, Cambric, Jacquard & Chiffon" },
         { id: "MENU_DELIVERY", title: "🚚 Delivery & COD", description: "Shipping rates & payment options" },
         { id: "MENU_TRACK", title: "📦 Track My Order", description: "Check live status of your order" },
@@ -173,12 +173,12 @@ function buildWelcomeMenu(lang: BotLang): WhatsAppReply {
 
   return {
     type: "list",
-    header: "AURIVA — Unstitched Luxury",
+    header: "AURIVA — Luxury Fashion",
     body: "Assalam-o-Alaikum! *AURIVA* mein khush amdeed. 🌸\n\nNeeche *Open Menu* dabakar apni pasand ka option chunein:",
     buttonText: "Open Menu",
     rows: [
       { id: "MENU_ORDER", title: "🛒 Order Place Karein", description: "Suit select karein aur 1 min mein order" },
-      { id: "MENU_COLLECTION", title: "✨ New Collection", description: "Latest unstitched suits dekhein" },
+      { id: "MENU_COLLECTION", title: "✨ New Collection", description: "Latest luxury suits dekhein" },
       { id: "MENU_FABRIC", title: "🧵 Fabric & Quality", description: "Lawn, Cambric, Jacquard & Chiffon" },
       { id: "MENU_DELIVERY", title: "🚚 Delivery & COD", description: "Shipping rates aur payment options" },
       { id: "MENU_TRACK", title: "📦 Order Track Karein", description: "Apne order ka live status check karein" },
@@ -324,7 +324,7 @@ export async function handleWhatsAppIncoming({
     input.includes("suit")
   ) {
     const products = (await getProducts()).filter((p) => p.stock > 0).slice(0, 6);
-    const lines = ["*AURIVA Latest Unstitched Collection:*", ""];
+    const lines = ["*AURIVA Latest Collection:*", ""];
     for (const p of products) {
       const price = p.discount_price_pkr ?? p.price_pkr;
       lines.push(`• *${p.name}* (${p.product_code})`);
