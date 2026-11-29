@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /shop
+Allow: /collections/
+Allow: /products/
+Allow: /about
+Allow: /contact
+Allow: /faq
+Allow: /track-order
+
+# Block crawlers from sensitive paths — but do NOT hint at paths by naming them
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://auriva.store/sitemap.xml

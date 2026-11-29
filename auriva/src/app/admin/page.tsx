@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
-        <p className="text-center text-[#A39482] text-xs mt-4">Default password: auriva-admin-2026</p>
+        <p className="text-center text-[#A39482] text-xs mt-4">Contact your administrator for access.</p>
       </div>
     </div>
   );

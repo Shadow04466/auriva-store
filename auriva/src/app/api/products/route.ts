@@ -2,8 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { createProduct, getProducts } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
 
+// Fields safe to expose publicly (hide stock count and internal DB id)
+function sanitizeForPublic(product: Record<string, unknown>) {
+  const { id: _id, stock: _stock, ...rest } = product;
+  void _id; void _stock;
+  return rest;
+}
+
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
+  const isAdmin = await isAdminAuthenticated();
+
   const products = await getProducts({
     category: sp.get("category") || undefined,
     suitType: sp.get("suitType") || undefined,
@@ -14,7 +23,13 @@ export async function GET(req: NextRequest) {
     onlyNew: sp.get("onlyNew") === "true",
     onlyBest: sp.get("onlyBest") === "true",
   });
-  return NextResponse.json({ products });
+
+  // Admin sees full data; public sees sanitized data (no stock, no id)
+  const data = isAdmin
+    ? products
+    : products.map((p) => sanitizeForPublic(p as unknown as Record<string, unknown>));
+
+  return NextResponse.json({ products: data });
 }
 
 export async function POST(req: NextRequest) {

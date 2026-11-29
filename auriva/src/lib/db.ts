@@ -57,127 +57,126 @@ async function ensureDb(): Promise<Client> {
 }
 
 async function initSchema(db: Client) {
-  await db.executeMultiple(`
-    CREATE TABLE IF NOT EXISTS categories (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      slug TEXT NOT NULL UNIQUE,
-      description TEXT NOT NULL DEFAULT '',
-      image_url TEXT NOT NULL DEFAULT '',
-      sort_order INTEGER NOT NULL DEFAULT 0
-    );
+  // Use individual execute() calls for Turso compatibility (executeMultiple only works with local SQLite)
+  await db.execute(`CREATE TABLE IF NOT EXISTS categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    description TEXT NOT NULL DEFAULT '',
+    image_url TEXT NOT NULL DEFAULT '',
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`);
 
-    CREATE TABLE IF NOT EXISTS products (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      product_code TEXT NOT NULL UNIQUE,
-      name TEXT NOT NULL,
-      category_slug TEXT NOT NULL,
-      collection_tag TEXT NOT NULL DEFAULT '',
-      suit_type TEXT NOT NULL DEFAULT '3-Piece',
-      season TEXT NOT NULL DEFAULT 'Summer',
-      color TEXT NOT NULL DEFAULT '',
-      price_pkr INTEGER NOT NULL,
-      discount_price_pkr INTEGER,
-      stock INTEGER NOT NULL DEFAULT 10,
-      description TEXT NOT NULL DEFAULT '',
-      shirt_fabric TEXT NOT NULL DEFAULT '',
-      shirt_dimensions TEXT NOT NULL DEFAULT '',
-      trouser_fabric TEXT NOT NULL DEFAULT '',
-      dupatta_fabric TEXT NOT NULL DEFAULT '',
-      embroidery_details TEXT NOT NULL DEFAULT '',
-      print_details TEXT NOT NULL DEFAULT '',
-      images_json TEXT NOT NULL DEFAULT '[]',
-      is_new_arrival INTEGER NOT NULL DEFAULT 0,
-      is_best_seller INTEGER NOT NULL DEFAULT 0,
-      is_featured INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL UNIQUE,
+    product_code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    category_slug TEXT NOT NULL,
+    collection_tag TEXT NOT NULL DEFAULT '',
+    suit_type TEXT NOT NULL DEFAULT '3-Piece',
+    season TEXT NOT NULL DEFAULT 'Summer',
+    color TEXT NOT NULL DEFAULT '',
+    price_pkr INTEGER NOT NULL,
+    discount_price_pkr INTEGER,
+    stock INTEGER NOT NULL DEFAULT 10,
+    description TEXT NOT NULL DEFAULT '',
+    shirt_fabric TEXT NOT NULL DEFAULT '',
+    shirt_dimensions TEXT NOT NULL DEFAULT '',
+    trouser_fabric TEXT NOT NULL DEFAULT '',
+    dupatta_fabric TEXT NOT NULL DEFAULT '',
+    embroidery_details TEXT NOT NULL DEFAULT '',
+    print_details TEXT NOT NULL DEFAULT '',
+    images_json TEXT NOT NULL DEFAULT '[]',
+    is_new_arrival INTEGER NOT NULL DEFAULT 0,
+    is_best_seller INTEGER NOT NULL DEFAULT 0,
+    is_featured INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 
-    CREATE TABLE IF NOT EXISTS orders (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      order_number TEXT NOT NULL UNIQUE,
-      customer_name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      email TEXT NOT NULL DEFAULT '',
-      city TEXT NOT NULL,
-      area TEXT NOT NULL DEFAULT '',
-      address TEXT NOT NULL,
-      postal_code TEXT NOT NULL DEFAULT '',
-      payment_method TEXT NOT NULL DEFAULT 'Cash on Delivery (COD)',
-      subtotal_pkr INTEGER NOT NULL,
-      shipping_pkr INTEGER NOT NULL,
-      discount_pkr INTEGER NOT NULL DEFAULT 0,
-      total_pkr INTEGER NOT NULL,
-      coupon_code TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Pending',
-      notes TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_number TEXT NOT NULL UNIQUE,
+    customer_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL,
+    area TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL,
+    postal_code TEXT NOT NULL DEFAULT '',
+    payment_method TEXT NOT NULL DEFAULT 'Cash on Delivery (COD)',
+    subtotal_pkr INTEGER NOT NULL,
+    shipping_pkr INTEGER NOT NULL,
+    discount_pkr INTEGER NOT NULL DEFAULT 0,
+    total_pkr INTEGER NOT NULL,
+    coupon_code TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'Pending',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 
-    CREATE TABLE IF NOT EXISTS order_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      order_id INTEGER NOT NULL,
-      product_id INTEGER NOT NULL,
-      product_name TEXT NOT NULL,
-      product_code TEXT NOT NULL,
-      price_pkr INTEGER NOT NULL,
-      quantity INTEGER NOT NULL,
-      image_url TEXT NOT NULL DEFAULT '',
-      FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    product_name TEXT NOT NULL,
+    product_code TEXT NOT NULL,
+    price_pkr INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    image_url TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+  )`);
 
-    CREATE TABLE IF NOT EXISTS coupons (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      code TEXT NOT NULL UNIQUE,
-      discount_type TEXT NOT NULL DEFAULT 'percent',
-      discount_value INTEGER NOT NULL,
-      min_order_pkr INTEGER NOT NULL DEFAULT 0,
-      active INTEGER NOT NULL DEFAULT 1
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS coupons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    discount_type TEXT NOT NULL DEFAULT 'percent',
+    discount_value INTEGER NOT NULL,
+    min_order_pkr INTEGER NOT NULL DEFAULT 0,
+    active INTEGER NOT NULL DEFAULT 1
+  )`);
 
-    CREATE TABLE IF NOT EXISTS reviews (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      product_id INTEGER NOT NULL,
-      author_name TEXT NOT NULL,
-      city TEXT NOT NULL DEFAULT '',
-      rating INTEGER NOT NULL,
-      comment TEXT NOT NULL,
-      verified_purchase INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    author_name TEXT NOT NULL,
+    city TEXT NOT NULL DEFAULT '',
+    rating INTEGER NOT NULL,
+    comment TEXT NOT NULL,
+    verified_purchase INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+  )`);
 
-    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      email TEXT NOT NULL UNIQUE,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 
-    CREATE TABLE IF NOT EXISTS contact_messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL DEFAULT '',
-      phone TEXT NOT NULL DEFAULT '',
-      subject TEXT NOT NULL DEFAULT '',
-      message TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
+    phone TEXT NOT NULL DEFAULT '',
+    subject TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 
-    CREATE TABLE IF NOT EXISTS faqs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      question TEXT NOT NULL,
-      answer TEXT NOT NULL,
-      sort_order INTEGER NOT NULL DEFAULT 0
-    );
+  await db.execute(`CREATE TABLE IF NOT EXISTS faqs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`);
 
-    CREATE TABLE IF NOT EXISTS settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL
-    );
-  `);
+  await db.execute(`CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -425,7 +424,7 @@ async function seedIfEmpty(db: Client) {
       hero_title: "Elegance in Every Thread.",
       hero_subtitle: "Discover timeless Pakistani fashion, thoughtfully curated for the woman who appreciates beauty in every detail.",
       campaign_title: "Your Style. Your Story. Your AURIVA.",
-      whatsapp_number: "923001234567",
+      whatsapp_number: "923052837483",
       default_shipping_pkr: "250",
       free_shipping_threshold_pkr: "6000",
       city_shipping_json: JSON.stringify({
@@ -486,6 +485,13 @@ export async function getCategories(): Promise<Category[]> {
   const db = await ensureDb();
   const res = await db.execute("SELECT * FROM categories ORDER BY sort_order ASC, id ASC");
   return res.rows as unknown as Category[];
+}
+
+export async function getProductByCode(code: string): Promise<Product | null> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "SELECT * FROM products WHERE product_code = ? COLLATE NOCASE LIMIT 1", args: [code] });
+  const row = res.rows[0] as unknown as Record<string, unknown> | undefined;
+  return row ? mapProduct(row) : null;
 }
 
 export async function getProducts(filters?: {
@@ -649,7 +655,7 @@ export async function getSettings(): Promise<StoreSettings> {
     hero_title: map.hero_title || "Elegance in Every Thread.",
     hero_subtitle: map.hero_subtitle || "",
     campaign_title: map.campaign_title || "Your Style. Your Story. Your AURIVA.",
-    whatsapp_number: map.whatsapp_number || "923001234567",
+    whatsapp_number: map.whatsapp_number || "923052837483",
     default_shipping_pkr: Number(map.default_shipping_pkr || 250),
     free_shipping_threshold_pkr: Number(map.free_shipping_threshold_pkr || 6000),
     city_shipping: JSON.parse(map.city_shipping_json || "{}"),

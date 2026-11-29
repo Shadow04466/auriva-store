@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       const from = normalizePkPhone(message.from);
       const text = message.text?.body || "";
       const buttonId = message.interactive?.button_reply?.id || "";
-      const reply = await handleWhatsAppIncoming({ text, buttonId });
+      const reply = await handleWhatsAppIncoming({ phone: from, text, buttonId });
 
       await sendWhatsAppPayload({
         messaging_product: "whatsapp",

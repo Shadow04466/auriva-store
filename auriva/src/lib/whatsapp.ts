@@ -1,4 +1,5 @@
 import { getOrderByNumber, getProducts, updateOrderStatus } from "./db";
+import { handleOrderFlow } from "./whatsapp-order-flow";
 
 export function normalizePkPhone(phone = ""): string {
   const digits = String(phone).replace(/\D/g, "");
@@ -66,15 +67,22 @@ export function buildCodConfirmationPayload(order: {
 }
 
 export async function handleWhatsAppIncoming({
+  phone = "",
   text = "",
   buttonId = "",
 }: {
+  phone?: string;
   text?: string;
   buttonId?: string;
 }): Promise<string> {
   const raw = (buttonId || text).trim();
   const input = raw.toLowerCase();
 
+  /* ---- Check if user is in an active order session ---- */
+  const orderReply = await handleOrderFlow(phone, raw);
+  if (orderReply) return orderReply;
+
+  /* ---- Existing button handlers (COD confirm/cancel) ---- */
   if (input.startsWith("confirm_")) {
     const orderNumber = raw.slice("confirm_".length);
     const order = await getOrderByNumber(orderNumber);
@@ -95,6 +103,24 @@ export async function handleWhatsAppIncoming({
     return `Order *${orderNumber}* record mein nahi mila.`;
   }
 
+  /* ---- Order tracking by order number ---- */
+  if (input.startsWith("aur-")) {
+    const order = await getOrderByNumber(raw.toUpperCase());
+    if (order) {
+      return [
+        `📦 *Order ${order.order_number}*`,
+        `👤 ${order.customer_name}`,
+        `📍 ${order.city}`,
+        `💰 PKR ${order.total_pkr.toLocaleString()}`,
+        `📋 Status: *${order.status}*`,
+        "",
+        "Kisi bhi sawal ke liye yahan message karein.",
+      ].join("\n");
+    }
+    return `Order *${raw.toUpperCase()}* nahi mila. Order number check karein.`;
+  }
+
+  /* ---- Menu options ---- */
   if (input === "1" || input.includes("collection") || input.includes("catalog") || input.includes("suit")) {
     const products = (await getProducts()).filter((p) => p.stock > 0).slice(0, 6);
     const lines = ["*AURIVA Latest Unstitched Collection:*", ""];
@@ -103,7 +129,7 @@ export async function handleWhatsAppIncoming({
       lines.push(`• *${p.name}* (${p.product_code})`);
       lines.push(`  ${p.suit_type} | ${p.shirt_fabric} | *PKR ${price.toLocaleString()}*`);
     }
-    lines.push("", "Order karne ke liye hamari website visit karein ya suit ka Code bhejein.");
+    lines.push("", "Order karne ke liye *5* ya *order* likhein.");
     return lines.join("\n");
   }
 
@@ -125,16 +151,18 @@ export async function handleWhatsAppIncoming({
   }
 
   if (input === "4" || input.includes("track") || input.includes("support")) {
-    return "Apna *AURIVA Order Number* (e.g. AUR-123456) ya sawal yahan likhein, hamari team aapko jald reply karegi.";
+    return "Apna *AURIVA Order Number* (e.g. AUR-123456) yahan likhein, hamari team aapko jald reply karegi.";
   }
 
+  /* ---- Default welcome menu ---- */
   return [
-    "Assalam-o-Alaikum! *AURIVA* mein khush amdeed.",
+    "Assalam-o-Alaikum! *AURIVA* mein khush amdeed. 🌸",
     "",
     "Neeche diye gaye number reply karein:",
     "1️⃣ *New Unstitched Collection*",
     "2️⃣ *Fabric & Quality Details*",
     "3️⃣ *Delivery & COD Info*",
     "4️⃣ *Order Tracking / Support*",
+    "5️⃣ *Order Place Karein* 🛒",
   ].join("\n");
 }
