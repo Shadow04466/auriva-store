@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [totpEnabled, setTotpEnabled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -14,6 +16,7 @@ export default function AdminLoginPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.authenticated) router.replace("/admin/dashboard");
+        if (d.totpEnabled) setTotpEnabled(true);
       })
       .catch(() => {});
   }, [router]);
@@ -26,7 +29,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, totpCode }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -57,6 +60,18 @@ export default function AdminLoginPage() {
             autoFocus
             className="w-full border border-[#D8C5A5] px-4 py-2.5 text-sm bg-[#F1E9DC] focus:outline-none focus:border-[#302720]"
           />
+          {totpEnabled && (
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value)}
+              placeholder="6-Digit 2FA Code"
+              className="w-full border border-[#D8C5A5] px-4 py-2.5 text-sm bg-[#F1E9DC] focus:outline-none focus:border-[#302720]"
+            />
+          )}
           {error && <p className="text-xs text-red-700">{error}</p>}
           <button
             type="submit"

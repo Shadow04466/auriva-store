@@ -1001,7 +1001,7 @@ export async function addContactMessage(input: { name: string; email?: string; p
   return { ok: true };
 }
 
-const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_MAX_ATTEMPTS = 4;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LOCKOUT_MS = 30 * 60 * 1000;
 

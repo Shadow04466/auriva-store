@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { COOKIE_NAME, isAdminAuthenticated, signAdminToken, verifyAdminPassword } from "@/lib/auth";
+import {
+  COOKIE_NAME,
+  isAdminAuthenticated,
+  isTotpEnabled,
+  signAdminToken,
+  verifyAdminPassword,
+  verifyTotpCode,
+} from "@/lib/auth";
 import { checkLoginRateLimit, clearLoginAttempts, recordLoginFailure } from "@/lib/db";
 
-const MAX_ATTEMPTS = 5;
+const MAX_ATTEMPTS = 4;
 
 function getClientIp(req: NextRequest): string {
   return (
@@ -13,19 +20,22 @@ function getClientIp(req: NextRequest): string {
 }
 
 export async function GET() {
-  return NextResponse.json({ authenticated: await isAdminAuthenticated() });
+  return NextResponse.json({
+    authenticated: await isAdminAuthenticated(),
+    totpEnabled: isTotpEnabled(),
+  });
 }
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  let body: { password?: string; action?: string };
+  let body: { password?: string; totpCode?: string; action?: string };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const { password, action } = body;
+  const { password, totpCode, action } = body;
 
   if (action === "logout") {
     const res = NextResponse.json({ ok: true });
@@ -56,8 +66,14 @@ export async function POST(req: NextRequest) {
 
   if (!verifyAdminPassword(String(password || ""))) {
     await recordLoginFailure(ip);
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 600));
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+  }
+
+  if (isTotpEnabled() && !verifyTotpCode(String(totpCode || ""))) {
+    await recordLoginFailure(ip);
+    await new Promise((r) => setTimeout(r, 600));
+    return NextResponse.json({ error: "Invalid 2FA verification code" }, { status: 401 });
   }
 
   await clearLoginAttempts(ip);
