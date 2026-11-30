@@ -48,6 +48,7 @@ export default function AdminSettingsPage() {
         bank_account_title: settings.bank_account_title,
         bank_account_number: settings.bank_account_number,
         payment_qr_url: settings.payment_qr_url,
+        cod_instructions: settings.cod_instructions,
       }),
     });
     setSaving(false);
@@ -207,6 +208,15 @@ export default function AdminSettingsPage() {
               value={settings.payment_qr_url}
               onChange={(e) => setSettings((s) => s && ({ ...s, payment_qr_url: e.target.value }))}
               placeholder="https://auriva.store/images/payment-qr.png"
+              className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+            />
+          </Field>
+          <Field label="COD Instructions (shown to customer when Cash on Delivery selected)">
+            <textarea
+              rows={2}
+              value={settings.cod_instructions}
+              onChange={(e) => setSettings((s) => s && ({ ...s, cod_instructions: e.target.value }))}
+              placeholder="Pay the rider when your order arrives. No advance required."
               className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
             />
           </Field>

@@ -125,4 +125,5 @@ export interface StoreSettings {
   bank_account_title: string;
   bank_account_number: string;
   payment_qr_url: string;
+  cod_instructions: string;
 }

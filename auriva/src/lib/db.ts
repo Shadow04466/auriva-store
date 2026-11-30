@@ -711,6 +711,7 @@ export async function getSettings(): Promise<StoreSettings> {
     bank_account_title: map.bank_account_title || "",
     bank_account_number: map.bank_account_number || "",
     payment_qr_url: map.payment_qr_url || "",
+    cod_instructions: map.cod_instructions || "Pay the rider when your order arrives. No advance required.",
   };
 }
 
