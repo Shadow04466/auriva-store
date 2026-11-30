@@ -69,6 +69,27 @@ export function verifyTotpCode(code: string): boolean {
 
   const key = base32ToBuffer(secret);
   const currentStep = Math.floor(Date.now() / 30000);
+  // Only allow the current 30‑second window (no +/- offset) to prevent reuse within 90 s
+  const offset = 0;
+  const counter = Buffer.alloc(8);
+  counter.writeBigInt64BE(BigInt(currentStep + offset));
+  const hmac = crypto.createHmac("sha1", key).update(counter).digest();
+  const pos = hmac[hmac.length - 1] & 0x0f;
+  const bin =
+    ((hmac[pos] & 0x7f) << 24) |
+    ((hmac[pos + 1] & 0xff) << 16) |
+    ((hmac[pos + 2] & 0xff) << 8) |
+    (hmac[pos + 3] & 0xff);
+  const otp = String(bin % 1_000_000).padStart(6, "0");
+  return otp === cleanedCode;
+}
+  const secret = process.env.ADMIN_TOTP_SECRET?.trim();
+  if (!secret) return true;
+  const cleanedCode = String(code || "").replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(cleanedCode)) return false;
+
+  const key = base32ToBuffer(secret);
+  const currentStep = Math.floor(Date.now() / 30000);
   for (const offset of [-1, 0, 1]) {
     const counter = Buffer.alloc(8);
     counter.writeBigInt64BE(BigInt(currentStep + offset));

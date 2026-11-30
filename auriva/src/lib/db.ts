@@ -831,23 +831,30 @@ export async function createOrder(input: {
   let subtotal = 0;
   const resolvedItems: Omit<OrderItem, "id" | "order_id">[] = [];
 
+// Aggregate quantities per product to prevent over‑ordering via duplicate line items
+  const qtyMap: Record<number, number> = {};
   for (const item of input.items) {
-    const rowRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [item.product_id] });
+    const q = Math.max(1, Math.floor(item.quantity));
+    qtyMap[item.product_id] = (qtyMap[item.product_id] || 0) + q;
+  }
+  // Validate stock for each distinct product and build resolved items
+  for (const [productIdStr, totalQty] of Object.entries(qtyMap)) {
+    const productId = Number(productIdStr);
+    const rowRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [productId] });
     const row = rowRes.rows[0] as unknown as Record<string, unknown> | undefined;
-    if (!row) throw new Error(`Product ${item.product_id} not found.`);
+    if (!row) throw new Error(`Product ${productId} not found.`);
     const prod = mapProduct(row);
-    const qty = Math.max(1, Math.floor(item.quantity));
-    if (prod.stock < qty) {
+    if (prod.stock < totalQty) {
       throw new Error(`Insufficient stock for ${prod.name}. Available: ${prod.stock}`);
     }
     const unitPrice = prod.discount_price_pkr ?? prod.price_pkr;
-    subtotal += unitPrice * qty;
+    subtotal += unitPrice * totalQty;
     resolvedItems.push({
       product_id: prod.id,
       product_name: prod.name,
       product_code: prod.product_code,
       price_pkr: unitPrice,
-      quantity: qty,
+      quantity: totalQty,
       image_url: prod.images[0] || "",
     });
   }
