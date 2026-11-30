@@ -24,7 +24,9 @@ export async function GET(req: NextRequest) {
     if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
     const cleanInput = phone.replace(/\D/g, "");
     const cleanOrder = order.phone.replace(/\D/g, "");
-    if (cleanInput.length < 7 || !cleanOrder.endsWith(cleanInput.slice(-10))) {
+    const inputLast10 = cleanInput.slice(-10);
+    const orderLast10 = cleanOrder.slice(-10);
+    if (cleanInput.length < 10 || orderLast10.length < 10 || inputLast10 !== orderLast10) {
       return NextResponse.json({ error: "Phone number does not match this order." }, { status: 403 });
     }
     return NextResponse.json({ order });

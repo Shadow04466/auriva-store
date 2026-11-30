@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { consumeTotpStep, isAdminTokenHashRevoked, revokeAdminTokenHash } from "./db";
 
 const COOKIE_NAME = "auriva_admin_session";
 
@@ -34,10 +35,24 @@ export function verifyAdminToken(token: string | undefined): boolean {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+function hashToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export async function revokeAdminToken(token: string | undefined): Promise<void> {
+  if (!token) return;
+  const parts = token.split(":");
+  const exp = parts.length === 3 ? Number(parts[1]) : NaN;
+  const expiresAt = Number.isFinite(exp) ? exp : Date.now() + 1000 * 60 * 60 * 8;
+  await revokeAdminTokenHash(hashToken(token), expiresAt);
+}
+
 export async function isAdminAuthenticated(): Promise<boolean> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
-  return verifyAdminToken(token);
+  if (!verifyAdminToken(token)) return false;
+  if (token && (await isAdminTokenHashRevoked(hashToken(token)))) return false;
+  return true;
 }
 
 export { COOKIE_NAME };
@@ -61,7 +76,7 @@ function base32ToBuffer(base32: string): Buffer {
   return Buffer.from(bytes);
 }
 
-export function verifyTotpCode(code: string): boolean {
+export async function verifyTotpCode(code: string): Promise<boolean> {
   const secret = process.env.ADMIN_TOTP_SECRET?.trim();
   if (!secret) return true;
   const cleanedCode = String(code || "").replace(/\s+/g, "");
@@ -69,10 +84,9 @@ export function verifyTotpCode(code: string): boolean {
 
   const key = base32ToBuffer(secret);
   const currentStep = Math.floor(Date.now() / 30000);
-  // Only allow the current 30‑second window (no +/- offset) to prevent reuse within 90 s
-  const offset = 0;
+  // Only allow the current 30-second window and reject replays of the same step
   const counter = Buffer.alloc(8);
-  counter.writeBigInt64BE(BigInt(currentStep + offset));
+  counter.writeBigInt64BE(BigInt(currentStep));
   const hmac = crypto.createHmac("sha1", key).update(counter).digest();
   const pos = hmac[hmac.length - 1] & 0x0f;
   const bin =
@@ -81,5 +95,8 @@ export function verifyTotpCode(code: string): boolean {
     ((hmac[pos + 2] & 0xff) << 8) |
     (hmac[pos + 3] & 0xff);
   const otp = String(bin % 1_000_000).padStart(6, "0");
-  return otp === cleanedCode;
+  const a = Buffer.from(otp);
+  const b = Buffer.from(cleanedCode);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  return consumeTotpStep(currentStep);
 }

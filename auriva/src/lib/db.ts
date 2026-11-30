@@ -195,6 +195,16 @@ async function initSchema(db: Client) {
     phone TEXT PRIMARY KEY,
     lang TEXT NOT NULL
   )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS totp_used (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    last_step INTEGER NOT NULL
+  )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS revoked_tokens (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -1194,4 +1204,35 @@ export async function getOrdersNeedingPaymentReminder(): Promise<
     payment_method: String(r.payment_method),
     total_pkr: Number(r.total_pkr),
   }));
+}
+
+export async function consumeTotpStep(step: number): Promise<boolean> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO totp_used (id, last_step) VALUES (1, -1)",
+    args: [],
+  });
+  const res = await db.execute({
+    sql: "UPDATE totp_used SET last_step = ? WHERE id = 1 AND last_step < ?",
+    args: [step, step],
+  });
+  return res.rowsAffected > 0;
+}
+
+export async function revokeAdminTokenHash(tokenHash: string, expiresAt: number): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM revoked_tokens WHERE expires_at < ?", args: [Date.now()] });
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO revoked_tokens (token_hash, expires_at) VALUES (?, ?)",
+    args: [tokenHash, expiresAt],
+  });
+}
+
+export async function isAdminTokenHashRevoked(tokenHash: string): Promise<boolean> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT 1 FROM revoked_tokens WHERE token_hash = ? LIMIT 1",
+    args: [tokenHash],
+  });
+  return res.rows.length > 0;
 }

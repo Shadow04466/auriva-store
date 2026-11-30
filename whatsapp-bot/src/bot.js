@@ -51,18 +51,38 @@ export function buildCodConfirmationPayload({ orderId, customerName, totalPkr, c
   };
 }
 
+function isOrderOwner(senderPhone, orderPhone) {
+  const senderLast10 = normalizePhone(senderPhone).slice(-10);
+  const orderLast10 = normalizePhone(orderPhone).slice(-10);
+  return senderLast10.length === 10 && orderLast10.length === 10 && senderLast10 === orderLast10;
+}
+
 export function handleIncomingMessage({ from, text = '', buttonId = '', orderStore, brandName }) {
   const input = (buttonId || text).trim().toLowerCase();
 
   if (input.startsWith('confirm_')) {
     const orderId = (buttonId || text).trim().slice('confirm_'.length);
-    const updated = orderStore.upsertOrder({ orderId, phone: from, status: 'CONFIRMED' });
+    const existing = orderStore.readAll().find((o) => String(o.orderId) === String(orderId));
+    if (!existing) {
+      return `Order *#${orderId}* nahi mila.`;
+    }
+    if (!isOrderOwner(from, existing.phone)) {
+      return '⚠️ Ye order aapke number se registered nahi hai, isay confirm nahi kiya ja sakta.';
+    }
+    const updated = orderStore.upsertOrder({ orderId, phone: existing.phone, status: 'CONFIRMED' });
     return `Shukriya! Aap ka order *#${updated.orderId}* confirm ho gaya hai. Quality check aur branded packing ke baad jald dispatch kar diya jayega.`;
   }
 
   if (input.startsWith('cancel_')) {
     const orderId = (buttonId || text).trim().slice('cancel_'.length);
-    const updated = orderStore.upsertOrder({ orderId, phone: from, status: 'CANCELLED' });
+    const existing = orderStore.readAll().find((o) => String(o.orderId) === String(orderId));
+    if (!existing) {
+      return `Order *#${orderId}* nahi mila.`;
+    }
+    if (!isOrderOwner(from, existing.phone)) {
+      return '⚠️ Ye order aapke number se registered nahi hai, isay cancel nahi kiya ja sakta.';
+    }
+    const updated = orderStore.upsertOrder({ orderId, phone: existing.phone, status: 'CANCELLED' });
     return `Aap ka order *#${updated.orderId}* cancel kar diya gaya hai. Agar kisi madad ki zaroorat ho toh yahan message karein.`;
   }
 

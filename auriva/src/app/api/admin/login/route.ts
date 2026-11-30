@@ -3,6 +3,7 @@ import {
   COOKIE_NAME,
   isAdminAuthenticated,
   isTotpEnabled,
+  revokeAdminToken,
   signAdminToken,
   verifyAdminPassword,
   verifyTotpCode,
@@ -38,6 +39,8 @@ export async function POST(req: NextRequest) {
   const { password, totpCode, action } = body;
 
   if (action === "logout") {
+    const token = req.cookies.get(COOKIE_NAME)?.value;
+    await revokeAdminToken(token);
     const res = NextResponse.json({ ok: true });
     res.cookies.set(COOKIE_NAME, "", {
       httpOnly: true,
@@ -70,7 +73,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
   }
 
-  if (isTotpEnabled() && !verifyTotpCode(String(totpCode || ""))) {
+  if (isTotpEnabled() && !(await verifyTotpCode(String(totpCode || "")))) {
     await recordLoginFailure(ip);
     await new Promise((r) => setTimeout(r, 600));
     return NextResponse.json({ error: "Invalid 2FA verification code" }, { status: 401 });

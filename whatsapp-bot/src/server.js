@@ -49,6 +49,19 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+function isBotAdminAuthorized(req) {
+  const expected = String(process.env.BOT_ADMIN_TOKEN || process.env.ADMIN_PASSWORD || '').trim();
+  if (!expected) return false;
+  const authHeader = String(req.headers['authorization'] || '');
+  const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const headerToken = String(req.headers['x-admin-token'] || '').trim();
+  const provided = bearer || headerToken;
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 export function createServer({ orderStore = new OrderStore(), sendFn = sendWhatsAppPayload } = {}) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -58,6 +71,9 @@ export function createServer({ orderStore = new OrderStore(), sendFn = sendWhats
     }
 
     if (req.method === 'GET' && url.pathname === '/orders') {
+      if (!isBotAdminAuthorized(req)) {
+        return sendJson(res, 401, { error: 'Unauthorized' });
+      }
       return sendJson(res, 200, { orders: orderStore.readAll() });
     }
 

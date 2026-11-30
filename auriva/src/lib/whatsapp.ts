@@ -16,6 +16,12 @@ export function normalizePkPhone(phone = ""): string {
   return digits;
 }
 
+function isOrderOwner(senderPhone: string, orderPhone: string): boolean {
+  const senderLast10 = normalizePkPhone(senderPhone).slice(-10);
+  const orderLast10 = normalizePkPhone(orderPhone).slice(-10);
+  return senderLast10.length === 10 && orderLast10.length === 10 && senderLast10 === orderLast10;
+}
+
 export async function sendWhatsAppPayload(payload: Record<string, unknown>) {
   const token = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -287,6 +293,15 @@ export async function handleWhatsAppIncoming({
     const orderNumber = raw.slice("confirm_".length);
     const order = await getOrderByNumber(orderNumber);
     if (order) {
+      if (!isOrderOwner(phone, order.phone)) {
+        return {
+          type: "text",
+          body:
+            lang === "en"
+              ? "⚠️ This order is registered with a different phone number. You cannot confirm it from this WhatsApp number."
+              : "⚠️ Ye order kisi aur phone number se registered hai. Aap is WhatsApp number se isay confirm nahi kar sakte.",
+        };
+      }
       await updateOrderStatus(order.id, "Confirmed");
       const pm = (order.payment_method || "").toLowerCase();
       const isCod = !pm || pm.includes("cod") || pm.includes("cash on delivery");
@@ -320,6 +335,15 @@ export async function handleWhatsAppIncoming({
     const orderNumber = raw.slice("cancel_".length);
     const order = await getOrderByNumber(orderNumber);
     if (order) {
+      if (!isOrderOwner(phone, order.phone)) {
+        return {
+          type: "text",
+          body:
+            lang === "en"
+              ? "⚠️ This order is registered with a different phone number. You cannot cancel it from this WhatsApp number."
+              : "⚠️ Ye order kisi aur phone number se registered hai. Aap is WhatsApp number se isay cancel nahi kar sakte.",
+        };
+      }
       await updateOrderStatus(order.id, "Cancelled");
       return {
         type: "text",
@@ -344,9 +368,7 @@ export async function handleWhatsAppIncoming({
             : `Order *${raw.toUpperCase()}* nahi mila. Order number check karein.`,
       };
     }
-    const senderDigits = normalizePkPhone(phone);
-    const orderDigits = normalizePkPhone(order.phone);
-    if (senderDigits && orderDigits && !orderDigits.endsWith(senderDigits.slice(-10))) {
+    if (!isOrderOwner(phone, order.phone)) {
       return {
         type: "text",
         body:

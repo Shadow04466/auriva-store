@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { OrderStore, normalizePhone } from '../src/store.js';
 import { buildCodConfirmationPayload, handleIncomingMessage } from '../src/bot.js';
-import { parseShopifyOrder, parseWooCommerceOrder } from '../src/server.js';
+import { parseShopifyOrder, parseWooCommerceOrder, createServer } from '../src/server.js';
 
 function createTempStore() {
   const tmpFile = path.join(os.tmpdir(), `orders-${Date.now()}-${Math.random()}.json`);
@@ -83,4 +83,65 @@ test('Shopify and WooCommerce payloads parse into normalized COD orders', () => 
   const payload = buildCodConfirmationPayload(woo);
   assert.equal(payload.to, '923219998877');
   assert.equal(payload.interactive.action.buttons[0].reply.id, 'CONFIRM_505');
+});
+
+test('CONFIRM and CANCEL reject non-owner phone numbers', () => {
+  const { store, cleanup } = createTempStore();
+  try {
+    store.upsertOrder({ orderId: '3001', phone: '923001234567', status: 'PENDING_CONFIRMATION' });
+    const confirmReply = handleIncomingMessage({
+      from: '923219999999',
+      buttonId: 'CONFIRM_3001',
+      orderStore: store,
+    });
+    assert.match(confirmReply, /registered nahi hai/);
+    assert.equal(store.readAll().find((o) => o.orderId === '3001').status, 'PENDING_CONFIRMATION');
+
+    const cancelReply = handleIncomingMessage({
+      from: '923219999999',
+      buttonId: 'CANCEL_3001',
+      orderStore: store,
+    });
+    assert.match(cancelReply, /registered nahi hai/);
+    assert.equal(store.readAll().find((o) => o.orderId === '3001').status, 'PENDING_CONFIRMATION');
+  } finally {
+    cleanup();
+  }
+});
+
+test('GET /orders requires BOT_ADMIN_TOKEN', async () => {
+  const { store, cleanup } = createTempStore();
+  const prevToken = process.env.BOT_ADMIN_TOKEN;
+  process.env.BOT_ADMIN_TOKEN = 'test-secret-123';
+  const server = createServer({ orderStore: store });
+
+  const invoke = (headers = {}) =>
+    new Promise((resolve) => {
+      const req = { method: 'GET', url: '/orders', headers: { host: 'localhost', ...headers } };
+      let statusCode = 0;
+      let body = '';
+      const res = {
+        writeHead(code) {
+          statusCode = code;
+        },
+        end(chunk = '') {
+          body += chunk;
+          resolve({ status: statusCode, body: JSON.parse(body || '{}') });
+        },
+      };
+      server.emit('request', req, res);
+    });
+
+  try {
+    const unauth = await invoke();
+    assert.equal(unauth.status, 401);
+
+    const auth = await invoke({ authorization: 'Bearer test-secret-123' });
+    assert.equal(auth.status, 200);
+    assert.deepEqual(auth.body, { orders: [] });
+  } finally {
+    if (prevToken === undefined) delete process.env.BOT_ADMIN_TOKEN;
+    else process.env.BOT_ADMIN_TOKEN = prevToken;
+    cleanup();
+  }
 });
