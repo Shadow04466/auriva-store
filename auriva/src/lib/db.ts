@@ -21,6 +21,20 @@ const DATA_DIR = process.env.VERCEL
 let clientInstance: Client | null = null;
 let initPromise: Promise<void> | null = null;
 
+const BOOTSTRAP_VERSION = "v3";
+const CACHE_TTL_MS = 30_000;
+const LANG_CACHE_TTL_MS = 5 * 60_000;
+
+interface TimedCache<T> {
+  value: T;
+  expiresAt: number;
+}
+
+let settingsCache: TimedCache<StoreSettings> | null = null;
+let categoriesCache: TimedCache<Category[]> | null = null;
+let productsCache: TimedCache<Product[]> | null = null;
+const langCache = new Map<string, TimedCache<"en" | "ur">>();
+
 function getClient(): Client {
   if (clientInstance) return clientInstance;
   const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
@@ -45,8 +59,28 @@ async function ensureDb(): Promise<Client> {
   const db = getClient();
   if (!initPromise) {
     initPromise = (async () => {
-      await initSchema(db);
-      await seedIfEmpty(db);
+      // Fast-path: skip 20+ schema/seed queries on cold starts once DB is bootstrapped
+      let needsBootstrap = true;
+      try {
+        const check = await db.execute({
+          sql: "SELECT value FROM settings WHERE key = '_schema_version' LIMIT 1",
+          args: [],
+        });
+        if (check.rows[0]?.value === BOOTSTRAP_VERSION) {
+          needsBootstrap = false;
+        }
+      } catch {
+        needsBootstrap = true;
+      }
+
+      if (needsBootstrap) {
+        await initSchema(db);
+        await seedIfEmpty(db);
+        await db.execute({
+          sql: "INSERT INTO settings (key, value) VALUES ('_schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+          args: [BOOTSTRAP_VERSION],
+        });
+      }
     })().catch((err) => {
       initPromise = null;
       throw err;
@@ -533,16 +567,31 @@ function mapProduct(row: Record<string, unknown>): Product {
 }
 
 export async function getCategories(): Promise<Category[]> {
+  if (categoriesCache && Date.now() < categoriesCache.expiresAt) {
+    return categoriesCache.value;
+  }
   const db = await ensureDb();
   const res = await db.execute("SELECT * FROM categories ORDER BY sort_order ASC, id ASC");
-  return res.rows as unknown as Category[];
+  const rows = res.rows as unknown as Category[];
+  categoriesCache = { value: rows, expiresAt: Date.now() + 60_000 };
+  return rows;
 }
 
 export async function getProductByCode(code: string): Promise<Product | null> {
+  const all = await getProducts();
+  const target = code.trim().toLowerCase();
+  return all.find((p) => p.product_code.toLowerCase() === target) || null;
+}
+
+async function getAllProductsCached(): Promise<Product[]> {
+  if (productsCache && Date.now() < productsCache.expiresAt) {
+    return productsCache.value;
+  }
   const db = await ensureDb();
-  const res = await db.execute({ sql: "SELECT * FROM products WHERE product_code = ? COLLATE NOCASE LIMIT 1", args: [code] });
-  const row = res.rows[0] as unknown as Record<string, unknown> | undefined;
-  return row ? mapProduct(row) : null;
+  const res = await db.execute("SELECT * FROM products ORDER BY id DESC");
+  const rows = (res.rows as unknown as Record<string, unknown>[]).map(mapProduct);
+  productsCache = { value: rows, expiresAt: Date.now() + CACHE_TTL_MS };
+  return rows;
 }
 
 export async function getProducts(filters?: {
@@ -555,9 +604,7 @@ export async function getProducts(filters?: {
   onlyNew?: boolean;
   onlyBest?: boolean;
 }): Promise<Product[]> {
-  const db = await ensureDb();
-  const res = await db.execute("SELECT * FROM products ORDER BY id DESC");
-  let list = (res.rows as unknown as Record<string, unknown>[]).map(mapProduct);
+  let list = [...(await getAllProductsCached())];
 
   if (filters?.onlyNew) list = list.filter((p) => p.is_new_arrival);
   if (filters?.onlyBest) list = list.filter((p) => p.is_best_seller);
@@ -596,10 +643,8 @@ export async function getProducts(filters?: {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const db = await ensureDb();
-  const res = await db.execute({ sql: "SELECT * FROM products WHERE slug = ?", args: [slug] });
-  const row = res.rows[0] as unknown as Record<string, unknown> | undefined;
-  return row ? mapProduct(row) : null;
+  const all = await getProducts();
+  return all.find((p) => p.slug === slug) || null;
 }
 
 export async function createProduct(input: Omit<Product, "id" | "created_at">): Promise<Product> {
@@ -638,6 +683,7 @@ export async function createProduct(input: Omit<Product, "id" | "created_at">): 
     ],
   });
   const rowRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [Number(res.lastInsertRowid)] });
+  productsCache = null;
   return mapProduct(rowRes.rows[0] as unknown as Record<string, unknown>);
 }
 
@@ -684,23 +730,28 @@ export async function updateProduct(id: number, input: Partial<Omit<Product, "id
     ],
   });
   const updatedRes = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [id] });
+  productsCache = null;
   return mapProduct(updatedRes.rows[0] as unknown as Record<string, unknown>);
 }
 
 export async function deleteProduct(id: number): Promise<boolean> {
   const db = await ensureDb();
   const res = await db.execute({ sql: "DELETE FROM products WHERE id = ?", args: [id] });
+  productsCache = null;
   return res.rowsAffected > 0;
 }
 
 export async function getSettings(): Promise<StoreSettings> {
+  if (settingsCache && Date.now() < settingsCache.expiresAt) {
+    return settingsCache.value;
+  }
   const db = await ensureDb();
   const res = await db.execute("SELECT key, value FROM settings");
   const map: Record<string, string> = {};
   for (const r of res.rows) {
     map[String(r.key)] = String(r.value);
   }
-  return {
+  const settings: StoreSettings = {
     announcement_text: map.announcement_text || "Complimentary Delivery on Selected Orders",
     announcement_enabled: map.announcement_enabled !== "false",
     hero_title: map.hero_title || "Elegance in Every Thread.",
@@ -723,18 +774,22 @@ export async function getSettings(): Promise<StoreSettings> {
     payment_qr_url: map.payment_qr_url || "",
     cod_instructions: map.cod_instructions || "Pay the rider when your order arrives. No advance required.",
   };
+  settingsCache = { value: settings, expiresAt: Date.now() + CACHE_TTL_MS };
+  return settings;
 }
 
 export async function updateSettings(partial: Partial<Record<string, string>>): Promise<StoreSettings> {
   const db = await ensureDb();
-  for (const [k, v] of Object.entries(partial)) {
-    if (v !== undefined) {
-      await db.execute({
-        sql: "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        args: [k, v],
-      });
-    }
+  const statements = Object.entries(partial)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => ({
+      sql: "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      args: [k, v as string],
+    }));
+  if (statements.length) {
+    await db.batch(statements, "write");
   }
+  settingsCache = null;
   return getSettings();
 }
 
@@ -910,17 +965,21 @@ export async function createOrder(input: {
   });
 
   const orderId = Number(res.lastInsertRowid);
-  for (const item of resolvedItems) {
-    await db.execute({
+  const itemStatements = resolvedItems.flatMap((item) => [
+    {
       sql: `INSERT INTO order_items (order_id, product_id, product_name, product_code, price_pkr, quantity, image_url)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
       args: [orderId, item.product_id, item.product_name, item.product_code, item.price_pkr, item.quantity, item.image_url],
-    });
-    await db.execute({
+    },
+    {
       sql: "UPDATE products SET stock = MAX(0, stock - ?), updated_at = datetime('now') WHERE id = ?",
       args: [item.quantity, item.product_id],
-    });
+    },
+  ]);
+  if (itemStatements.length) {
+    await db.batch(itemStatements, "write");
   }
+  productsCache = null;
 
   return (await getOrderByNumber(orderNumber))!;
 }
@@ -1140,11 +1199,18 @@ export async function appendOrderNote(orderNumber: string, extraNote: string): P
 }
 
 export async function getWhatsAppLang(phone: string): Promise<"en" | "ur" | null> {
+  const cached = langCache.get(phone);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.value;
+  }
   const db = await ensureDb();
   const res = await db.execute({ sql: "SELECT lang FROM whatsapp_prefs WHERE phone = ?", args: [phone] });
   const row = res.rows[0];
   if (!row) return null;
-  return row.lang === "en" ? "en" : "ur";
+  const lang: "en" | "ur" = row.lang === "en" ? "en" : "ur";
+  if (langCache.size >= 500) langCache.clear();
+  langCache.set(phone, { value: lang, expiresAt: Date.now() + LANG_CACHE_TTL_MS });
+  return lang;
 }
 
 export async function setWhatsAppLang(phone: string, lang: "en" | "ur"): Promise<void> {
@@ -1153,6 +1219,8 @@ export async function setWhatsAppLang(phone: string, lang: "en" | "ur"): Promise
     sql: "INSERT INTO whatsapp_prefs (phone, lang) VALUES (?, ?) ON CONFLICT(phone) DO UPDATE SET lang = excluded.lang",
     args: [phone, lang],
   });
+  if (langCache.size >= 500) langCache.clear();
+  langCache.set(phone, { value: lang, expiresAt: Date.now() + LANG_CACHE_TTL_MS });
 }
 
 export async function attachPaymentScreenshotToLatestOrder(

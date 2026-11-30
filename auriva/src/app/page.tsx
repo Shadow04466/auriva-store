@@ -8,16 +8,14 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, categories, newArrivalsAll, bestSellersAll, allProducts] = await Promise.all([
+  const [settings, categories, allProducts] = await Promise.all([
     getSettings(),
     getCategories(),
-    getProducts({ onlyNew: true }),
-    getProducts({ onlyBest: true }),
     getProducts(),
   ]);
-  const newArrivals = newArrivalsAll.slice(0, 4);
+  const newArrivals = allProducts.filter((p) => p.is_new_arrival).slice(0, 4);
   const newIds = new Set(newArrivals.map((p) => p.id));
-  const uniqueBest = bestSellersAll.filter((p) => !newIds.has(p.id));
+  const uniqueBest = allProducts.filter((p) => p.is_best_seller && !newIds.has(p.id));
   const remaining = allProducts.filter((p) => !newIds.has(p.id) && !uniqueBest.some((b) => b.id === p.id));
   const bestSellers = [...uniqueBest, ...remaining].slice(0, 4);
 
