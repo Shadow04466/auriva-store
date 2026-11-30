@@ -113,7 +113,25 @@ export function buildCodConfirmationPayload(order: {
   total_pkr: number;
   city: string;
   phone: string;
+  payment_method?: string;
 }) {
+  const pm = (order.payment_method || "").toLowerCase();
+  const isCod = !pm || pm.includes("cod") || pm.includes("cash on delivery");
+
+  const lines = [
+    `Assalam-o-Alaikum ${order.customer_name}!`,
+    `AURIVA par aap ka order *${order.order_number}* (Total: *PKR ${order.total_pkr.toLocaleString()}*, City: ${order.city}${order.payment_method ? `, Payment: ${order.payment_method}` : ""}) receive ho gaya hai.`,
+    "",
+  ];
+
+  if (!isCod) {
+    lines.push(
+      "📸 Payment verify karne ke liye apna *Payment Screenshot (SS)* isi chat mein bhejein, aur order confirm karne ke liye neeche *Confirm Order* dabayein:"
+    );
+  } else {
+    lines.push("Quality check ke baad dispatch karne ke liye neeche *Confirm Order* dabayein:");
+  }
+
   return {
     messaging_product: "whatsapp",
     to: normalizePkPhone(order.phone),
@@ -121,12 +139,7 @@ export function buildCodConfirmationPayload(order: {
     interactive: {
       type: "button",
       body: {
-        text: [
-          `Assalam-o-Alaikum ${order.customer_name}!`,
-          `AURIVA par aap ka order *${order.order_number}* (Total: *PKR ${order.total_pkr.toLocaleString()}*, City: ${order.city}) receive ho gaya hai.`,
-          "",
-          "Quality check ke baad dispatch karne ke liye neeche *Confirm Order* dabayein:",
-        ].join("\n"),
+        text: lines.join("\n"),
       },
       action: {
         buttons: [
@@ -269,12 +282,29 @@ export async function handleWhatsAppIncoming({
     };
   }
 
-  /* ---- COD confirmation buttons (from website orders) ---- */
+  /* ---- Order confirmation buttons (from website orders) ---- */
   if (input.startsWith("confirm_")) {
     const orderNumber = raw.slice("confirm_".length);
     const order = await getOrderByNumber(orderNumber);
     if (order) {
       await updateOrderStatus(order.id, "Confirmed");
+      const pm = (order.payment_method || "").toLowerCase();
+      const isCod = !pm || pm.includes("cod") || pm.includes("cash on delivery");
+      const hasSs = Boolean(order.notes && order.notes.includes("Payment SS received"));
+
+      if (!isCod && !hasSs) {
+        return {
+          type: "buttons",
+          body:
+            lang === "en"
+              ? `Thank you! Your order *${order.order_number}* (${order.payment_method}) is confirmed.\n\n📸 Please send your payment *Screenshot (SS)* in this chat so we can verify and dispatch your order!`
+              : `Shukriya! Aap ka order *${order.order_number}* (${order.payment_method}) confirm ho gaya hai.\n\n📸 Please apna payment *Screenshot (SS)* isi chat mein bhej dein taake hum verify karke jald dispatch kar sakein!`,
+          buttons: [
+            { id: "MENU_HOME", title: "🏠 Main Menu" },
+          ],
+        };
+      }
+
       return {
         type: "text",
         body:

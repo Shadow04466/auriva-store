@@ -1153,14 +1153,17 @@ export async function attachPaymentScreenshotToLatestOrder(
   const digits = phone.replace(/\D/g, "").slice(-10);
   if (!digits) return null;
   const res = await db.execute({
-    sql: "SELECT order_number, phone, payment_method, status FROM orders WHERE status = 'Pending' ORDER BY id DESC LIMIT 20",
+    sql: "SELECT order_number, phone, payment_method, status, notes FROM orders WHERE status IN ('Pending', 'Confirmed') ORDER BY id DESC LIMIT 20",
     args: [],
   });
-  const match = res.rows.find((r) => {
+  const candidates = res.rows.filter((r) => {
     const orderDigits = String(r.phone || "").replace(/\D/g, "");
     const method = String(r.payment_method || "").toLowerCase();
-    return orderDigits.endsWith(digits) && !method.includes("cod");
+    const isCod = method.includes("cod") || method.includes("cash on delivery");
+    return orderDigits.endsWith(digits) && !isCod;
   });
+  const match =
+    candidates.find((r) => !String(r.notes || "").includes("Payment SS received")) || candidates[0];
   if (!match) return null;
   const orderNumber = String(match.order_number);
   const tag = mediaId ? `Payment SS received via WhatsApp [SS_MEDIA:${mediaId}]` : "Payment SS received via WhatsApp";
@@ -1175,8 +1178,9 @@ export async function getOrdersNeedingPaymentReminder(): Promise<
   const res = await db.execute({
     sql: `SELECT order_number, customer_name, phone, payment_method, total_pkr
           FROM orders
-          WHERE status = 'Pending'
+          WHERE status IN ('Pending', 'Confirmed')
             AND LOWER(payment_method) NOT LIKE '%cod%'
+            AND LOWER(payment_method) NOT LIKE '%cash on delivery%'
             AND (notes IS NULL OR (notes NOT LIKE '%Payment SS received%' AND notes NOT LIKE '%SS_REMINDER_SENT%'))
             AND created_at <= datetime('now', '-12 hours')
           ORDER BY id ASC
