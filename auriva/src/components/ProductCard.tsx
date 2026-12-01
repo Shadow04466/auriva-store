@@ -81,7 +81,7 @@ export function ProductCard({
 
       <div className="flex-1 flex flex-col">
         <p className="text-[10px] tracking-[0.16em] uppercase text-[#A39482] mb-1">
-          {product.suit_type} Â· {product.color}
+          {product.suit_type} · {product.color}
         </p>
         <Link
           href={`/products/${product.slug}`}

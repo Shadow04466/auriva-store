@@ -24,11 +24,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AURIVA â€” Premium Pakistani Women's Fashion",
+    default: "AURIVA — Premium Pakistani Women's Fashion",
     template: "%s | AURIVA",
   },
   description:
-    "Discover AURIVA â€” luxury Pakistani women's 2-piece and 3-piece lawn, cotton, and festive ensembles. Nationwide Cash on Delivery across Pakistan.",
+    "Discover AURIVA — luxury Pakistani women's 2-piece and 3-piece lawn, cotton, and festive ensembles. Nationwide Cash on Delivery across Pakistan.",
   keywords: [
     "Pakistani suits",
     "Women's lawn suits Pakistan",
@@ -41,12 +41,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "AURIVA",
-    title: "AURIVA â€” Elegance, Woven in Tradition.",
+    title: "AURIVA — Elegance, Woven in Tradition.",
     description: "Premium Pakistani women's clothing delivered across Pakistan.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AURIVA â€” Premium Pakistani Women's Fashion",
+    title: "AURIVA — Premium Pakistani Women's Fashion",
     description: "Elegance, Woven in Tradition.",
   },
   icons: {

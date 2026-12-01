@@ -26,7 +26,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[78vh]">
           <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-14 lg:py-20 animate-fade-soft">
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#A39482] mb-4">
-              Pakistani Edit Â· 2026
+              Pakistani Edit · 2026
             </p>
             <h1 className="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl text-[#302720] leading-[1.1] mb-6">
               {settings.hero_title}

@@ -21,7 +21,7 @@ const DATA_DIR = process.env.VERCEL
 let clientInstance: Client | null = null;
 let initPromise: Promise<void> | null = null;
 
-const BOOTSTRAP_VERSION = "v3";
+const BOOTSTRAP_VERSION = "v4";
 const CACHE_TTL_MS = 30_000;
 const LANG_CACHE_TTL_MS = 5 * 60_000;
 
@@ -324,7 +324,7 @@ async function seedIfEmpty(db: Client) {
         "2.5 Meters",
         "Dyed Lawn Trouser (2.5 Meters)",
         "Soft Voile Lawn Dupatta (2.5 Meters)",
-        "Unembroidered â€” clean printed finish",
+        "Unembroidered — clean printed finish",
         "Hand-inspired Mughal floral border print",
         JSON.stringify(["/images/prod-mehr-1.svg", "/images/prod-mehr-2.svg"]),
         1, 0, 1,
@@ -458,7 +458,7 @@ async function seedIfEmpty(db: Client) {
   if (Number(faqRes.rows[0]?.c || 0) === 0) {
     const faqs = [
       ["Are all AURIVA outfits Luxury?", "Yes, AURIVA specializes in premium 2-piece and 3-piece women's suits so you can tailor each ensemble to your exact fit."],
-      ["How long does delivery take across Pakistan?", "Orders are dispatched after quality inspection. Delivery typically takes 2â€“4 working days in Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi, and 3â€“5 working days nationwide."],
+      ["How long does delivery take across Pakistan?", "Orders are dispatched after quality inspection. Delivery typically takes 2–4 working days in Faisalabad, Lahore, Islamabad, Rawalpindi, and Karachi, and 3–5 working days nationwide."],
       ["What payment methods are accepted?", "We offer Cash on Delivery (COD) across Pakistan, along with Bank Transfer, Easypaisa, and JazzCash."],
       ["What is your return and exchange policy?", "Unopened, unused fabric in its original packaging can be exchanged or returned within 7 days of delivery."],
     ];
@@ -506,7 +506,7 @@ async function seedIfEmpty(db: Client) {
       return_policy_text:
         "At AURIVA, every ensemble is carefully inspected before dispatch. If you receive a damaged or incorrect article, you may request an exchange or return within 7 days of delivery, provided the fabric is unwashed, Luxury, and in its original packaging with tags intact.",
       shipping_policy_text:
-        "AURIVA delivers nationwide across Pakistan, including Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, and all major cities. Standard delivery takes 2â€“4 working days for major hubs and 3â€“5 working days for other cities. Orders above PKR 6,000 qualify for complimentary shipping.",
+        "AURIVA delivers nationwide across Pakistan, including Faisalabad, Lahore, Islamabad, Rawalpindi, Karachi, and all major cities. Standard delivery takes 2–4 working days for major hubs and 3–5 working days for other cities. Orders above PKR 6,000 qualify for complimentary shipping.",
     };
     for (const [k, v] of Object.entries(defaults)) {
       await db.execute({ sql: "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", args: [k, v] });
@@ -535,6 +535,16 @@ async function seedIfEmpty(db: Client) {
 
   // Remove any invalid-email test contact messages from earlier audits
   await db.execute("DELETE FROM contact_messages WHERE email != '' AND email NOT LIKE '%@%.%'");
+
+  // Fix UTF-8 mojibake in existing DB rows (em-dash, en-dash)
+  await db.batch(
+    [
+      "UPDATE products SET embroidery_details = REPLACE(embroidery_details, 'â€”', '—') WHERE embroidery_details LIKE '%â€”%'",
+      "UPDATE faqs SET answer = REPLACE(answer, 'â€“', '–') WHERE answer LIKE '%â€“%'",
+      "UPDATE settings SET value = REPLACE(value, 'â€“', '–') WHERE value LIKE '%â€“%'",
+    ],
+    "write"
+  );
 }
 
 function mapProduct(row: Record<string, unknown>): Product {
