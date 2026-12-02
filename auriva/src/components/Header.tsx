@@ -95,55 +95,24 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#F8F5EF]/95 backdrop-blur-md border-b border-[#D8C5A5]/40">
+      <header className="sticky top-0 z-40 bg-[#FDF9F2]/95 backdrop-blur-md border-b border-[#D0C4BD]">
         {announcementEnabled && announcementText && (
-          <div className="bg-[#302720] text-[#F8F5EF] text-center py-2 px-4 text-[11px] sm:text-xs tracking-[0.2em] uppercase">
+          <div className="bg-[#2C2520] text-[#F5F1EA] text-center py-2 px-4 text-[11px] sm:text-xs tracking-[1.4px] uppercase font-bold">
             {announcementText}
           </div>
         )}
 
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-20 grid grid-cols-3 items-center">
           {/* Left Nav (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs tracking-[0.16em] uppercase text-[#302720]">
-            <Link href="/shop" className="hover:text-[#A39482] transition-colors">
+          <nav className="hidden lg:flex items-center gap-6 text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18]">
+            <Link href="/shop" className="hover:text-[#6C5C48] transition-colors">
               Shop
             </Link>
-            <Link href="/collections/new-arrivals" className="hover:text-[#A39482] transition-colors">
+            <Link href="/collections/new-arrivals" className="hover:text-[#6C5C48] transition-colors">
               New Arrivals
             </Link>
-            <div
-              className="relative"
-              onMouseEnter={() => setCollectionsOpen(true)}
-              onMouseLeave={() => setCollectionsOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setCollectionsOpen((v) => !v)}
-                className="hover:text-[#A39482] transition-colors tracking-[0.16em] uppercase"
-              >
-                Collections
-              </button>
-              {collectionsOpen && (
-                <div className="absolute left-0 top-full pt-3 w-52">
-                  <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 shadow-lg py-2 flex flex-col text-[11px] tracking-[0.14em]">
-                    <Link href="/collections/lawn" className="px-4 py-2.5 hover:bg-[#F1E9DC]">
-                      Lawn Collection
-                    </Link>
-                    <Link href="/collections/premium" className="px-4 py-2.5 hover:bg-[#F1E9DC]">
-                      Premium Collection
-                    </Link>
-                    <Link href="/collections/3-piece" className="px-4 py-2.5 hover:bg-[#F1E9DC]">
-                      3-Piece Collection
-                    </Link>
-                    <Link href="/collections/2-piece" className="px-4 py-2.5 hover:bg-[#F1E9DC]">
-                      2-Piece Collection
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <Link href="/collections/best-sellers" className="hover:text-[#A39482] transition-colors">
-              Best Sellers
+            <Link href="/collections/premium" className="hover:text-[#6C5C48] transition-colors">
+              Festive Edit
             </Link>
           </nav>
 

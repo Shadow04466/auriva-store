@@ -79,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang="en" data-theme={settings.store_theme || "ivory-espresso"} className={`${serif.variable} ${sans.variable} ${baskervville.variable} ${ptSans.variable}`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${baskervville.variable} ${ptSans.variable}`}>
       <body className="min-h-screen flex flex-col">
         <script
           type="application/ld+json"

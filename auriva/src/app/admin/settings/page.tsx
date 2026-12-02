@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import AdminShell from "@/components/AdminShell";
 import type { StoreSettings } from "@/lib/types";
-import { STORE_THEMES, type StoreThemeId } from "@/lib/themes";
 
 export default function AdminSettingsPage() {
   const router = useRouter();
@@ -53,24 +52,8 @@ export default function AdminSettingsPage() {
         instagram_url: settings.instagram_url,
         facebook_url: settings.facebook_url,
         tiktok_url: settings.tiktok_url,
-        store_theme: settings.store_theme,
       }),
     });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
-  };
-
-  const applyTheme = async (themeId: StoreThemeId) => {
-    setSettings((s) => s && ({ ...s, store_theme: themeId }));
-    setSaving(true);
-    setSaved(false);
-    await fetch("/api/admin/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ store_theme: themeId }),
-    });
-    document.documentElement.setAttribute("data-theme", themeId);
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
@@ -108,45 +91,6 @@ export default function AdminSettingsPage() {
       </div>
 
       <form onSubmit={save} className="space-y-6 max-w-3xl">
-        <Section title="Store Theme (5 Luxury Palettes)">
-          <p className="text-xs text-[#A39482]">
-            Apne store ke liye koi bhi theme select karein — click karte hi live store par apply ho jayegi.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {STORE_THEMES.map((t) => {
-              const active = (settings.store_theme || "ivory-espresso") === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => applyTheme(t.id)}
-                  className={`text-left p-4 border transition-all ${
-                    active
-                      ? "border-[#302720] ring-1 ring-[#302720] bg-[#F1E9DC]"
-                      : "border-[#D8C5A5] bg-[#F8F5EF] hover:border-[#302720]"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 mb-3">
-                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.bg }} />
-                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.surface }} />
-                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.primary }} />
-                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.accent }} />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="font-serif-luxury text-base text-[#302720] font-medium">{t.name}</span>
-                    {active && (
-                      <span className="text-[10px] uppercase tracking-wider bg-[#302720] text-[#F8F5EF] px-2 py-0.5">
-                        Active
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-[#A39482] leading-snug">{t.subtitle}</p>
-                </button>
-              );
-            })}
-          </div>
-        </Section>
-
         <Section title="Announcement Bar">
           <label className="flex items-center gap-2 text-xs mb-3">
             <input

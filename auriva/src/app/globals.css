@@ -1,46 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --auriva-ivory: #F8F5EF;
-  --auriva-cream: #F1E9DC;
-  --auriva-sand: #EAE0D0;
-  --auriva-champagne: #D8C5A5;
-  --auriva-taupe: #A39482;
-  --auriva-espresso: #302720;
-  --auriva-espresso-hover: #46392f;
-  --auriva-sage: #8C9583;
-  --auriva-gold: #B69564;
-}
-
-html[data-theme="emerald-gold"] {
-  --auriva-ivory: #F7F8F5;
-  --auriva-cream: #EBF0EC;
-  --auriva-sand: #DFE7E1;
-  --auriva-champagne: #C9A86A;
-  --auriva-taupe: #6B7D73;
-  --auriva-espresso: #163026;
-  --auriva-espresso-hover: #204436;
-  --auriva-sage: #4F7A65;
-  --auriva-gold: #C9A86A;
-}
-
-html[data-theme="obsidian-champagne"] {
-  --auriva-ivory: #F5F4F2;
-  --auriva-cream: #EAE8E3;
-  --auriva-sand: #DEDBD4;
-  --auriva-champagne: #C8AC76;
-  --auriva-taupe: #77726B;
-  --auriva-espresso: #161618;
-  --auriva-espresso-hover: #2A2A2E;
-  --auriva-sage: #8B7355;
-  --auriva-gold: #C8AC76;
-}
-
-/* Google Stitch Lookbook Theme */
-html[data-theme="stitch-lookbook"] {
   --auriva-ivory: #FDF9F2;
   --auriva-cream: #F1EDE6;
-  --auriva-sand: #EDE0D9;
+  --auriva-sand: #F7F3EC;
   --auriva-champagne: #D0C4BD;
   --auriva-taupe: #6C5C48;
   --auriva-espresso: #16100C;
@@ -49,96 +12,20 @@ html[data-theme="stitch-lookbook"] {
   --auriva-gold: #B89B6A;
 }
 
-/* Google Stitch Dark Luxury Theme */
-html[data-theme="stitch-dark"] {
-  --auriva-ivory: #141310;
-  --auriva-cream: #20201C;
-  --auriva-sand: #2B2A26;
-  --auriva-champagne: #4D4540;
-  --auriva-taupe: #998F88;
-  --auriva-espresso: #E6E2DB;
-  --auriva-espresso-hover: #D1C4BC;
-  --auriva-sage: #B7CCB8;
-  --auriva-gold: #B89B6A;
-}
-
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--auriva-ivory);
-  color: var(--auriva-espresso);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-color: #FDF9F2;
+  color: #1C1C18;
+  font-family: var(--font-pt-sans), var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-html[data-theme="stitch-lookbook"] body,
-html[data-theme="stitch-dark"] body {
-  font-family: var(--font-pt-sans), var(--font-sans), system-ui, sans-serif;
-}
-
 h1, h2, h3, h4, .font-serif-luxury {
-  font-family: var(--font-serif), Georgia, serif;
-}
-
-html[data-theme="stitch-lookbook"] h1,
-html[data-theme="stitch-lookbook"] h2,
-html[data-theme="stitch-lookbook"] h3,
-html[data-theme="stitch-lookbook"] h4,
-html[data-theme="stitch-lookbook"] .font-serif-luxury,
-html[data-theme="stitch-dark"] h1,
-html[data-theme="stitch-dark"] h2,
-html[data-theme="stitch-dark"] h3,
-html[data-theme="stitch-dark"] h4,
-html[data-theme="stitch-dark"] .font-serif-luxury {
   font-family: var(--font-baskervville), var(--font-serif), Georgia, serif;
 }
-
-/* Dynamic theme overrides for all non-default themes */
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#F8F5EF\] { background-color: var(--auriva-ivory); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#F1E9DC\] { background-color: var(--auriva-cream); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#EAE0D0\] { background-color: var(--auriva-sand); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#302720\] { background-color: var(--auriva-espresso); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#D8C5A5\] { background-color: var(--auriva-champagne); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#8C9583\] { background-color: var(--auriva-sage); }
-
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#302720\] { color: var(--auriva-espresso); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#F8F5EF\] { color: var(--auriva-ivory); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#D8C5A5\] { color: var(--auriva-gold); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#A39482\] { color: var(--auriva-taupe); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#8C9583\] { color: var(--auriva-sage); }
-
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#302720\] { border-color: var(--auriva-espresso); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#D8C5A5\] { border-color: var(--auriva-champagne); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#F8F5EF\] { border-color: var(--auriva-ivory); }
-
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#302720\]:hover { background-color: var(--auriva-espresso); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#46392f\]:hover,
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#493b31\]:hover { background-color: var(--auriva-espresso-hover); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#8C9583\]:hover { background-color: var(--auriva-sage); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#D8C5A5\]:hover { background-color: var(--auriva-champagne); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:bg-\[\#F1E9DC\]:hover { background-color: var(--auriva-cream); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:text-\[\#F8F5EF\]:hover { color: var(--auriva-ivory); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:text-\[\#D8C5A5\]:hover { color: var(--auriva-gold); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:text-\[\#A39482\]:hover { color: var(--auriva-taupe); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:text-\[\#302720\]:hover { color: var(--auriva-espresso); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .hover\:border-\[\#302720\]:hover { border-color: var(--auriva-espresso); }
-
-/* Opacity variants */
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#302720\]\/95 { background-color: color-mix(in srgb, var(--auriva-espresso) 95%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#302720\]\/85 { background-color: color-mix(in srgb, var(--auriva-espresso) 85%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#F8F5EF\]\/95 { background-color: color-mix(in srgb, var(--auriva-ivory) 95%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .bg-\[\#F8F5EF\]\/90 { background-color: color-mix(in srgb, var(--auriva-ivory) 90%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#D8C5A5\]\/40 { border-color: color-mix(in srgb, var(--auriva-champagne) 40%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#D8C5A5\]\/50 { border-color: color-mix(in srgb, var(--auriva-champagne) 50%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .border-\[\#D8C5A5\]\/60 { border-color: color-mix(in srgb, var(--auriva-champagne) 60%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#302720\]\/80 { color: color-mix(in srgb, var(--auriva-espresso) 80%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#302720\]\/85 { color: color-mix(in srgb, var(--auriva-espresso) 85%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#302720\]\/75 { color: color-mix(in srgb, var(--auriva-espresso) 75%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#302720\]\/70 { color: color-mix(in srgb, var(--auriva-espresso) 70%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#F8F5EF\]\/80 { color: color-mix(in srgb, var(--auriva-ivory) 80%, transparent); }
-html[data-theme]:not([data-theme="ivory-espresso"]) .text-\[\#F8F5EF\]\/75 { color: color-mix(in srgb, var(--auriva-ivory) 75%, transparent); }
 
 @keyframes fadeInSoft {
   from {
