@@ -1100,49 +1100,65 @@ export async function getAdminAnalytics() {
     LIMIT 5
   `);
 
-  const visitorSummaryRes = await db.execute(`
-    SELECT
-      COALESCE(SUM(CASE WHEN event_type = 'pageview' THEN 1 ELSE 0 END), 0) as totalPageViews,
-      COUNT(DISTINCT visitor_id) as uniqueVisitors,
-      COUNT(DISTINCT CASE WHEN date(created_at) = date('now') THEN visitor_id END) as todayVisitors,
-      COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as totalCartInterests,
-      COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as totalWishlistInterests
-    FROM visitor_events
-  `);
-  const vs = visitorSummaryRes.rows[0] || {};
+  let vs: Record<string, unknown> = {};
+  let topInterestedRows: Record<string, unknown>[] = [];
+  let topPagesRows: Record<string, unknown>[] = [];
+  let recentRows: Record<string, unknown>[] = [];
 
-  const topInterestedRes = await db.execute(`
-    SELECT
-      product_name,
-      product_slug,
-      COALESCE(SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END), 0) as views,
-      COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as add_to_carts,
-      COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as wishlists
-    FROM visitor_events
-    WHERE product_name != ''
-    GROUP BY product_slug, product_name
-    ORDER BY (add_to_carts * 3 + wishlists * 2 + views) DESC
-    LIMIT 8
-  `);
+  try {
+    const visitorSummaryRes = await db.execute(`
+      SELECT
+        COALESCE(SUM(CASE WHEN event_type = 'pageview' THEN 1 ELSE 0 END), 0) as totalPageViews,
+        COUNT(DISTINCT visitor_id) as uniqueVisitors,
+        COUNT(DISTINCT CASE WHEN date(created_at) = date('now') THEN visitor_id END) as todayVisitors,
+        COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as totalCartInterests,
+        COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as totalWishlistInterests
+      FROM visitor_events
+    `);
+    vs = (visitorSummaryRes.rows[0] as Record<string, unknown>) || {};
 
-  const topPagesRes = await db.execute(`
-    SELECT
-      path,
-      COUNT(*) as views,
-      COUNT(DISTINCT visitor_id) as unique_visitors
-    FROM visitor_events
-    WHERE event_type = 'pageview'
-    GROUP BY path
-    ORDER BY views DESC
-    LIMIT 6
-  `);
+    const topInterestedRes = await db.execute(`
+      SELECT
+        product_name,
+        product_slug,
+        COALESCE(SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END), 0) as views,
+        COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as add_to_carts,
+        COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as wishlists
+      FROM visitor_events
+      WHERE product_name != ''
+      GROUP BY product_slug, product_name
+      ORDER BY (
+        COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) * 3 +
+        COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) * 2 +
+        COALESCE(SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END), 0)
+      ) DESC
+      LIMIT 8
+    `);
+    topInterestedRows = topInterestedRes.rows as unknown as Record<string, unknown>[];
 
-  const recentRes = await db.execute(`
-    SELECT visitor_id, event_type, path, product_name, device_type, created_at
-    FROM visitor_events
-    ORDER BY id DESC
-    LIMIT 15
-  `);
+    const topPagesRes = await db.execute(`
+      SELECT
+        path,
+        COUNT(*) as views,
+        COUNT(DISTINCT visitor_id) as unique_visitors
+      FROM visitor_events
+      WHERE event_type = 'pageview'
+      GROUP BY path
+      ORDER BY views DESC
+      LIMIT 6
+    `);
+    topPagesRows = topPagesRes.rows as unknown as Record<string, unknown>[];
+
+    const recentRes = await db.execute(`
+      SELECT visitor_id, event_type, path, product_name, device_type, created_at
+      FROM visitor_events
+      ORDER BY id DESC
+      LIMIT 15
+    `);
+    recentRows = recentRes.rows as unknown as Record<string, unknown>[];
+  } catch (err) {
+    console.error("Visitor analytics query failed:", err);
+  }
 
   return {
     totalOrders: Number(stats.totalOrders || 0),
@@ -1162,19 +1178,19 @@ export async function getAdminAnalytics() {
       totalCartInterests: Number(vs.totalCartInterests || 0),
       totalWishlistInterests: Number(vs.totalWishlistInterests || 0),
     },
-    topInterestedProducts: topInterestedRes.rows.map((r) => ({
+    topInterestedProducts: topInterestedRows.map((r) => ({
       product_name: String(r.product_name),
       product_slug: String(r.product_slug),
       views: Number(r.views || 0),
       add_to_carts: Number(r.add_to_carts || 0),
       wishlists: Number(r.wishlists || 0),
     })),
-    topPages: topPagesRes.rows.map((r) => ({
+    topPages: topPagesRows.map((r) => ({
       path: String(r.path),
       views: Number(r.views || 0),
       unique_visitors: Number(r.unique_visitors || 0),
     })),
-    recentActivity: recentRes.rows.map((r) => ({
+    recentActivity: recentRows.map((r) => ({
       visitor_id: String(r.visitor_id),
       event_type: String(r.event_type),
       path: String(r.path),
