@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Baskervville, Cormorant_Garamond, Manrope, PT_Sans } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
 import { StoreProvider } from "@/components/StoreProvider";
@@ -15,6 +15,18 @@ const sans = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
+});
+
+const baskervville = Baskervville({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-baskervville",
+});
+
+const ptSans = PT_Sans({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-pt-sans",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -67,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" data-theme={settings.store_theme || "ivory-espresso"} className={`${serif.variable} ${sans.variable} ${baskervville.variable} ${ptSans.variable}`}>
       <body className="min-h-screen flex flex-col">
         <script
           type="application/ld+json"
@@ -78,6 +90,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             announcementText={settings.announcement_text}
             announcementEnabled={settings.announcement_enabled}
             whatsappNumber={settings.whatsapp_number}
+            instagramUrl={settings.instagram_url}
+            facebookUrl={settings.facebook_url}
+            tiktokUrl={settings.tiktok_url}
           >
             {children}
           </StorefrontShell>

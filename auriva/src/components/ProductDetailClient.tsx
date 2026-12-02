@@ -1,10 +1,11 @@
 ﻿"use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag, ZoomIn } from "lucide-react";
 import type { Product, Review, StoreSettings } from "@/lib/types";
 import { useStore } from "./StoreProvider";
+import { trackEvent } from "@/lib/track";
 
 export function ProductDetailClient({
   product,
@@ -23,6 +24,14 @@ export function ProductDetailClient({
 
   const isWishlisted = wishlist.includes(product.id);
   const displayPrice = product.discount_price_pkr ?? product.price_pkr;
+
+  useEffect(() => {
+    trackEvent({
+      eventType: "product_view",
+      productSlug: product.slug,
+      productName: product.name,
+    });
+  }, [product.slug, product.name]);
 
   const handleAdd = () => {
     addToCart(
@@ -143,7 +152,16 @@ export function ProductDetailClient({
           <button
             type="button"
             aria-label="Save to wishlist"
-            onClick={() => toggleWishlist(product.id)}
+            onClick={() => {
+              toggleWishlist(product.id);
+              if (!isWishlisted) {
+                trackEvent({
+                  eventType: "wishlist",
+                  productSlug: product.slug,
+                  productName: product.name,
+                });
+              }
+            }}
             className="p-3.5 border border-[#D8C5A5] hover:border-[#302720] transition-colors"
           >
             <Heart className={`w-4 h-4 ${isWishlisted ? "fill-current text-[#8C9583]" : ""}`} />

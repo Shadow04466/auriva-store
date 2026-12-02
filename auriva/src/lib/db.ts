@@ -239,6 +239,17 @@ async function initSchema(db: Client) {
     token_hash TEXT PRIMARY KEY,
     expires_at INTEGER NOT NULL
   )`);
+
+  await db.execute(`CREATE TABLE IF NOT EXISTS visitor_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    visitor_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    path TEXT NOT NULL DEFAULT '/',
+    product_slug TEXT NOT NULL DEFAULT '',
+    product_name TEXT NOT NULL DEFAULT '',
+    device_type TEXT NOT NULL DEFAULT 'Desktop',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 }
 
 async function seedIfEmpty(db: Client) {
@@ -783,6 +794,10 @@ export async function getSettings(): Promise<StoreSettings> {
     bank_account_number: map.bank_account_number || "",
     payment_qr_url: map.payment_qr_url || "",
     cod_instructions: map.cod_instructions || "Pay the rider when your order arrives. No advance required.",
+    instagram_url: map.instagram_url ?? "https://instagram.com/aurivaofficial",
+    facebook_url: map.facebook_url ?? "https://facebook.com/aurivaofficial",
+    tiktok_url: map.tiktok_url ?? "https://tiktok.com/@aurivaofficial",
+    store_theme: map.store_theme || "ivory-espresso",
   };
   settingsCache = { value: settings, expiresAt: Date.now() + CACHE_TTL_MS };
   return settings;
@@ -1040,6 +1055,29 @@ export async function updateOrderStatus(id: number, status: OrderStatus): Promis
   return { ...row, items: itemsRes.rows as unknown as OrderItem[] };
 }
 
+export async function recordVisitorEvent(input: {
+  visitorId: string;
+  eventType: "pageview" | "product_view" | "add_to_cart" | "wishlist" | "checkout_start";
+  path: string;
+  productSlug?: string;
+  productName?: string;
+  deviceType?: string;
+}): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: `INSERT INTO visitor_events (visitor_id, event_type, path, product_slug, product_name, device_type)
+          VALUES (?, ?, ?, ?, ?, ?)`,
+    args: [
+      input.visitorId.slice(0, 64),
+      input.eventType,
+      input.path.slice(0, 200),
+      (input.productSlug || "").slice(0, 120),
+      (input.productName || "").slice(0, 160),
+      input.deviceType === "Mobile" ? "Mobile" : "Desktop",
+    ],
+  });
+}
+
 export async function getAdminAnalytics() {
   const db = await ensureDb();
   const statsRes = await db.execute(`
@@ -1062,6 +1100,50 @@ export async function getAdminAnalytics() {
     LIMIT 5
   `);
 
+  const visitorSummaryRes = await db.execute(`
+    SELECT
+      COALESCE(SUM(CASE WHEN event_type = 'pageview' THEN 1 ELSE 0 END), 0) as totalPageViews,
+      COUNT(DISTINCT visitor_id) as uniqueVisitors,
+      COUNT(DISTINCT CASE WHEN date(created_at) = date('now') THEN visitor_id END) as todayVisitors,
+      COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as totalCartInterests,
+      COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as totalWishlistInterests
+    FROM visitor_events
+  `);
+  const vs = visitorSummaryRes.rows[0] || {};
+
+  const topInterestedRes = await db.execute(`
+    SELECT
+      product_name,
+      product_slug,
+      COALESCE(SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END), 0) as views,
+      COALESCE(SUM(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END), 0) as add_to_carts,
+      COALESCE(SUM(CASE WHEN event_type = 'wishlist' THEN 1 ELSE 0 END), 0) as wishlists
+    FROM visitor_events
+    WHERE product_name != ''
+    GROUP BY product_slug, product_name
+    ORDER BY (add_to_carts * 3 + wishlists * 2 + views) DESC
+    LIMIT 8
+  `);
+
+  const topPagesRes = await db.execute(`
+    SELECT
+      path,
+      COUNT(*) as views,
+      COUNT(DISTINCT visitor_id) as unique_visitors
+    FROM visitor_events
+    WHERE event_type = 'pageview'
+    GROUP BY path
+    ORDER BY views DESC
+    LIMIT 6
+  `);
+
+  const recentRes = await db.execute(`
+    SELECT visitor_id, event_type, path, product_name, device_type, created_at
+    FROM visitor_events
+    ORDER BY id DESC
+    LIMIT 15
+  `);
+
   return {
     totalOrders: Number(stats.totalOrders || 0),
     totalRevenue: Number(stats.totalRevenue || 0),
@@ -1072,6 +1154,33 @@ export async function getAdminAnalytics() {
       product_code: String(r.product_code),
       units_sold: Number(r.units_sold),
       revenue: Number(r.revenue),
+    })),
+    visitorStats: {
+      totalPageViews: Number(vs.totalPageViews || 0),
+      uniqueVisitors: Number(vs.uniqueVisitors || 0),
+      todayVisitors: Number(vs.todayVisitors || 0),
+      totalCartInterests: Number(vs.totalCartInterests || 0),
+      totalWishlistInterests: Number(vs.totalWishlistInterests || 0),
+    },
+    topInterestedProducts: topInterestedRes.rows.map((r) => ({
+      product_name: String(r.product_name),
+      product_slug: String(r.product_slug),
+      views: Number(r.views || 0),
+      add_to_carts: Number(r.add_to_carts || 0),
+      wishlists: Number(r.wishlists || 0),
+    })),
+    topPages: topPagesRes.rows.map((r) => ({
+      path: String(r.path),
+      views: Number(r.views || 0),
+      unique_visitors: Number(r.unique_visitors || 0),
+    })),
+    recentActivity: recentRes.rows.map((r) => ({
+      visitor_id: String(r.visitor_id),
+      event_type: String(r.event_type),
+      path: String(r.path),
+      product_name: String(r.product_name),
+      device_type: String(r.device_type),
+      created_at: String(r.created_at),
     })),
   };
 }

@@ -34,6 +34,24 @@ export async function PATCH(req: NextRequest) {
   if (body.bank_account_title !== undefined) mapped.bank_account_title = String(body.bank_account_title);
   if (body.bank_account_number !== undefined) mapped.bank_account_number = String(body.bank_account_number);
   if (body.payment_qr_url !== undefined) mapped.payment_qr_url = String(body.payment_qr_url);
+  if (body.cod_instructions !== undefined) mapped.cod_instructions = String(body.cod_instructions);
+  const sanitizeUrl = (v: unknown) => {
+    const s = String(v ?? "").trim();
+    if (!s) return "";
+    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  };
+  if (body.instagram_url !== undefined) mapped.instagram_url = sanitizeUrl(body.instagram_url);
+  if (body.facebook_url !== undefined) mapped.facebook_url = sanitizeUrl(body.facebook_url);
+  if (body.tiktok_url !== undefined) mapped.tiktok_url = sanitizeUrl(body.tiktok_url);
+  if (
+    body.store_theme === "ivory-espresso" ||
+    body.store_theme === "emerald-gold" ||
+    body.store_theme === "obsidian-champagne" ||
+    body.store_theme === "stitch-lookbook" ||
+    body.store_theme === "stitch-dark"
+  ) {
+    mapped.store_theme = body.store_theme;
+  }
   const settings = await updateSettings(mapped);
   return NextResponse.json({ settings });
 }

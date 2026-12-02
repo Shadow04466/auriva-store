@@ -2,7 +2,17 @@
 import Link from "next/link";
 import { AurivaMonogram, AurivaWordmark } from "./Logo";
 
-export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
+export function Footer({
+  whatsappNumber,
+  instagramUrl,
+  facebookUrl,
+  tiktokUrl,
+}: {
+  whatsappNumber: string;
+  instagramUrl?: string;
+  facebookUrl?: string;
+  tiktokUrl?: string;
+}) {
   return (
     <footer className="bg-[#302720] text-[#F8F5EF] pt-16 pb-24 px-4 sm:px-5 lg:px-6 border-t border-[#D8C5A5]/20">
       <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#F8F5EF]/15">
@@ -59,9 +69,15 @@ export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
             </li>
           </ul>
           <div className="flex items-center gap-4 text-xs tracking-[0.14em] uppercase text-[#D8C5A5]">
-            <a href="https://instagram.com/aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">Instagram</a>
-            <a href="https://facebook.com/aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">Facebook</a>
-            <a href="https://tiktok.com/@aurivaofficial" target="_blank" rel="noopener noreferrer" className="hover:underline">TikTok</a>
+            {instagramUrl ? (
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">Instagram</a>
+            ) : null}
+            {facebookUrl ? (
+              <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">Facebook</a>
+            ) : null}
+            {tiktokUrl ? (
+              <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">TikTok</a>
+            ) : null}
           </div>
         </div>
       </div>

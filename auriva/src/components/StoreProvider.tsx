@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { trackEvent } from "@/lib/track";
 
 export interface CartItem {
   product_id: number;
@@ -84,6 +85,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return [...prev, { ...item, quantity: clampedQty }];
     });
     showToast(hitLimit ? `Max available stock reached for ${item.name}` : `${item.name} added to your bag`);
+    if (!hitLimit) {
+      trackEvent({
+        eventType: "add_to_cart",
+        productSlug: item.slug,
+        productName: item.name,
+      });
+    }
   };
 
   const updateQty = (productId: number, qty: number) => {

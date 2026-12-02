@@ -126,4 +126,8 @@ export interface StoreSettings {
   bank_account_number: string;
   payment_qr_url: string;
   cod_instructions: string;
+  instagram_url: string;
+  facebook_url: string;
+  tiktok_url: string;
+  store_theme: string;
 }

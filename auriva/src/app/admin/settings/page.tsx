@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import AdminShell from "@/components/AdminShell";
 import type { StoreSettings } from "@/lib/types";
+import { STORE_THEMES, type StoreThemeId } from "@/lib/themes";
 
 export default function AdminSettingsPage() {
   const router = useRouter();
@@ -49,6 +50,43 @@ export default function AdminSettingsPage() {
         bank_account_number: settings.bank_account_number,
         payment_qr_url: settings.payment_qr_url,
         cod_instructions: settings.cod_instructions,
+        instagram_url: settings.instagram_url,
+        facebook_url: settings.facebook_url,
+        tiktok_url: settings.tiktok_url,
+        store_theme: settings.store_theme,
+      }),
+    });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  const applyTheme = async (themeId: StoreThemeId) => {
+    setSettings((s) => s && ({ ...s, store_theme: themeId }));
+    setSaving(true);
+    setSaved(false);
+    await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ store_theme: themeId }),
+    });
+    document.documentElement.setAttribute("data-theme", themeId);
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  const saveSocialLinks = async () => {
+    if (!settings) return;
+    setSaving(true);
+    setSaved(false);
+    await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        instagram_url: settings.instagram_url,
+        facebook_url: settings.facebook_url,
+        tiktok_url: settings.tiktok_url,
       }),
     });
     setSaving(false);
@@ -70,6 +108,45 @@ export default function AdminSettingsPage() {
       </div>
 
       <form onSubmit={save} className="space-y-6 max-w-3xl">
+        <Section title="Store Theme (4 Luxury Palettes)">
+          <p className="text-xs text-[#A39482]">
+            Apne store ke liye koi bhi theme select karein — click karte hi live store par apply ho jayegi.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {STORE_THEMES.map((t) => {
+              const active = (settings.store_theme || "ivory-espresso") === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => applyTheme(t.id)}
+                  className={`text-left p-4 border transition-all ${
+                    active
+                      ? "border-[#302720] ring-1 ring-[#302720] bg-[#F1E9DC]"
+                      : "border-[#D8C5A5] bg-[#F8F5EF] hover:border-[#302720]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-3">
+                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.bg }} />
+                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.surface }} />
+                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.primary }} />
+                    <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: t.colors.accent }} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-serif-luxury text-base text-[#302720] font-medium">{t.name}</span>
+                    {active && (
+                      <span className="text-[10px] uppercase tracking-wider bg-[#302720] text-[#F8F5EF] px-2 py-0.5">
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[#A39482] leading-snug">{t.subtitle}</p>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+
         <Section title="Announcement Bar">
           <label className="flex items-center gap-2 text-xs mb-3">
             <input
@@ -139,6 +216,46 @@ export default function AdminSettingsPage() {
                 className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
               />
             </Field>
+          </div>
+        </Section>
+
+        <Section title="Social Media Links (Footer)">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Field label="Instagram URL">
+              <input
+                value={settings.instagram_url}
+                onChange={(e) => setSettings((s) => s && ({ ...s, instagram_url: e.target.value }))}
+                placeholder="https://instagram.com/aurivaofficial"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="Facebook URL">
+              <input
+                value={settings.facebook_url}
+                onChange={(e) => setSettings((s) => s && ({ ...s, facebook_url: e.target.value }))}
+                placeholder="https://facebook.com/aurivaofficial"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+            <Field label="TikTok URL">
+              <input
+                value={settings.tiktok_url}
+                onChange={(e) => setSettings((s) => s && ({ ...s, tiktok_url: e.target.value }))}
+                placeholder="https://tiktok.com/@aurivaofficial"
+                className="w-full border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-sm"
+              />
+            </Field>
+          </div>
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={saveSocialLinks}
+              disabled={saving}
+              className="flex items-center gap-2 px-5 py-2 bg-[#302720] text-[#F8F5EF] text-xs uppercase tracking-wider hover:bg-[#493b31] disabled:opacity-50"
+            >
+              <Check className="w-3.5 h-3.5" /> {saving ? "Saving..." : "Add / Save Social Links"}
+            </button>
+            <span className="text-[11px] text-[#A39482]">Leave any field blank to hide that icon in the footer.</span>
           </div>
         </Section>
 
