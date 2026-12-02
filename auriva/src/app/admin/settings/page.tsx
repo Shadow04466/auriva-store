@@ -108,7 +108,7 @@ export default function AdminSettingsPage() {
       </div>
 
       <form onSubmit={save} className="space-y-6 max-w-3xl">
-        <Section title="Store Theme (4 Luxury Palettes)">
+        <Section title="Store Theme (5 Luxury Palettes)">
           <p className="text-xs text-[#A39482]">
             Apne store ke liye koi bhi theme select karein — click karte hi live store par apply ho jayegi.
           </p>
