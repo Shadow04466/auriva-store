@@ -37,7 +37,7 @@ export function ProductCard({
           <img
             src={product.images[0] || "/images/prod-mahoor-1.svg"}
             alt={`${product.name} - ${product.suit_type} Pakistani suit`}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
             loading="lazy"
           />
         </Link>

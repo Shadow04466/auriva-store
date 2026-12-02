@@ -196,7 +196,7 @@ export function StitchLookbookHome({
                   <img
                     src={p.images[0] || "/images/prod-mahoor-1.svg"}
                     alt={p.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                   {p.stock <= 0 && (
                     <span className="absolute top-3 left-3 bg-[#2C2520] text-[#F5F1EA] text-[10px] uppercase tracking-widest px-2.5 py-1">
