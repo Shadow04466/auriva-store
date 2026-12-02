@@ -4,6 +4,7 @@ import { CheckCircle2, ShieldCheck, Truck, RefreshCw } from "lucide-react";
 import { getCategories, getProducts, getSettings } from "@/lib/db";
 import { ProductCard } from "@/components/ProductCard";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { StitchLookbookHome } from "@/components/StitchLookbookHome";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,10 @@ export default async function HomePage() {
     getCategories(),
     getProducts(),
   ]);
+
+  if (settings.store_theme === "stitch-lookbook" || settings.store_theme === "stitch-dark") {
+    return <StitchLookbookHome settings={settings} products={allProducts} />;
+  }
   const newArrivals = allProducts.filter((p) => p.is_new_arrival).slice(0, 4);
   const newIds = new Set(newArrivals.map((p) => p.id));
   const uniqueBest = allProducts.filter((p) => p.is_best_seller && !newIds.has(p.id));
