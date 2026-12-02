@@ -134,7 +134,7 @@ export function Header({
           </Link>
 
           {/* Right Icons */}
-          <div className="flex items-center gap-3 sm:gap-5 text-[#302720]">
+          <div className="flex items-center justify-end gap-3 sm:gap-5 text-[#1C1C18]">
             <button
               type="button"
               aria-label="Search"
