@@ -210,7 +210,7 @@ export function ProductDetailClient({
                 <div key={rev.id} className="bg-[#F1E9DC]/50 p-4 border border-[#D8C5A5]/40 text-xs">
                   <div className="flex justify-between mb-1">
                     <span className="font-semibold">{rev.author_name} ({rev.city})</span>
-                    <span>{"â˜…".repeat(rev.rating)}</span>
+                    <span>{"★".repeat(rev.rating)}</span>
                   </div>
                   <p className="text-[#302720]/80">{rev.comment}</p>
                 </div>

@@ -3,9 +3,7 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
 import { StoreProvider } from "@/components/StoreProvider";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { StorefrontShell } from "@/components/StorefrontShell";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -76,13 +74,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
         <StoreProvider>
-          <Header
+          <StorefrontShell
             announcementText={settings.announcement_text}
             announcementEnabled={settings.announcement_enabled}
-          />
-          <main className="flex-1">{children}</main>
-          <Footer whatsappNumber={settings.whatsapp_number} />
-          <WhatsAppButton whatsappNumber={settings.whatsapp_number} />
+            whatsappNumber={settings.whatsapp_number}
+          >
+            {children}
+          </StorefrontShell>
         </StoreProvider>
       </body>
     </html>
