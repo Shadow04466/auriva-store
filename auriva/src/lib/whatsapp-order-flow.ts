@@ -405,6 +405,17 @@ export async function handleOrderFlow(
         );
       }
       const lastItem = session.cart[session.cart.length - 1];
+      const latestProd = await getProductByCode(lastItem.product_code);
+      if (latestProd && qty > latestProd.stock) {
+        return quantityButtons(
+          lang,
+          t(
+            lang,
+            `⚠️ Only *${latestProd.stock}* piece(s) left in stock for *${lastItem.product_name}*. Please choose 1–${latestProd.stock}:`,
+            `⚠️ *${lastItem.product_name}* ke sirf *${latestProd.stock}* piece(s) stock mein baqi hain. 1 se ${latestProd.stock} mein select karein:`
+          )
+        );
+      }
       lastItem.quantity = qty;
       session.step = "await_more_items";
       await persistSession(phone, session);

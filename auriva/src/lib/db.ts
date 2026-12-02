@@ -907,10 +907,14 @@ export async function createOrder(input: {
   let subtotal = 0;
   const resolvedItems: Omit<OrderItem, "id" | "order_id">[] = [];
 
-// Aggregate quantities per product to prevent over‑ordering via duplicate line items
+  // Aggregate quantities per product to prevent over-ordering via duplicate line items
   const qtyMap: Record<number, number> = {};
   for (const item of input.items) {
-    const q = Math.max(1, Math.floor(item.quantity));
+    const rawQty = Number(item.quantity);
+    if (!Number.isFinite(rawQty) || rawQty < 1) {
+      throw new Error("Invalid item quantity.");
+    }
+    const q = Math.floor(rawQty);
     qtyMap[item.product_id] = (qtyMap[item.product_id] || 0) + q;
   }
   // Validate stock for each distinct product and build resolved items
@@ -948,7 +952,8 @@ export async function createOrder(input: {
   const cityRate = settings.city_shipping[input.city] ?? settings.default_shipping_pkr;
   const shippingPkr = subtotal >= settings.free_shipping_threshold_pkr ? 0 : cityRate;
   const totalPkr = Math.max(0, subtotal - discountPkr + shippingPkr);
-  const orderNumber = `AUR-${Date.now().toString().slice(-6)}`;
+  const randSuffix = Math.floor(10 + Math.random() * 90);
+  const orderNumber = `AUR-${Date.now().toString().slice(-4)}${randSuffix}`;
 
   const res = await db.execute({
     sql: `INSERT INTO orders (

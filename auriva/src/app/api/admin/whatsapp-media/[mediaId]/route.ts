@@ -36,10 +36,15 @@ export async function GET(
   }
 
   const buffer = await fileRes.arrayBuffer();
+  const safeMime = meta.mime_type && /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/i.test(meta.mime_type)
+    ? meta.mime_type
+    : "application/octet-stream";
   return new NextResponse(buffer, {
     status: 200,
     headers: {
-      "Content-Type": meta.mime_type || "image/jpeg",
+      "Content-Type": safeMime,
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
       "Cache-Control": "private, max-age=300",
     },
   });

@@ -1,5 +1,6 @@
 import {
   attachPaymentScreenshotToLatestOrder,
+  deleteWhatsAppSession,
   getOrderByNumber,
   getProducts,
   getWhatsAppLang,
@@ -247,6 +248,7 @@ export async function handleWhatsAppIncoming({
   }
 
   if (input === "menu_home" || input === "menu" || input === "hi" || input === "salam") {
+    await deleteWhatsAppSession(phone);
     return buildWelcomeMenu(lang);
   }
 
