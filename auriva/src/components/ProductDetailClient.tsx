@@ -67,19 +67,19 @@ export function ProductDetailClient({
                 selectedImage === idx ? "border-[#302720]" : "border-[#D8C5A5]/50 opacity-70 hover:opacity-100"
               }`}
             >
-              <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
+              <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover object-top" />
             </button>
           ))}
         </div>
 
         <div
-          className="relative flex-1 aspect-[3/4] bg-[#F1E9DC] overflow-hidden cursor-zoom-in"
+          className="relative flex-1 aspect-[3/4] bg-[#F7F3EC] border border-[#D0C4BD] overflow-hidden cursor-zoom-in"
           onClick={() => setZoomed((z) => !z)}
         >
           <img
             src={product.images[selectedImage] || product.images[0]}
             alt={product.name}
-            className={`w-full h-full object-cover transition-transform duration-500 ${
+            className={`w-full h-full object-contain transition-transform duration-500 ${
               zoomed ? "scale-150" : "scale-100 hover:scale-105"
             }`}
           />
