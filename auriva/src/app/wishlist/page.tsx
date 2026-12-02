@@ -20,7 +20,7 @@ export default function WishlistPage() {
   const saved = products.filter((p) => wishlist.includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-12 sm:py-16">
       <h1 className="font-serif-luxury text-3xl sm:text-4xl text-[#302720] mb-8">Your Wishlist</h1>
       {saved.length === 0 ? (
         <div className="bg-[#F1E9DC]/50 border border-[#D8C5A5]/50 p-12 text-center">

@@ -167,8 +167,8 @@ export function ProductDetailClient({
               <span className="text-xs text-[#A39482]">+</span>
             </summary>
             <p className="mt-2.5 text-xs text-[#302720]/80 leading-relaxed">
-              Code: {product.product_code} · {product.suit_type} · {product.print_details || "Curated seasonal finish"}.
-              {product.embroidery_details ? ` Embroidery: ${product.embroidery_details}.` : ""}
+              Code: {product.product_code} · {product.suit_type} · {(product.print_details || "Curated seasonal finish").trim().replace(/\.+$/, "")}.
+              {product.embroidery_details ? ` Embroidery: ${product.embroidery_details.trim().replace(/\.+$/, "")}.` : ""}
             </p>
           </details>
 

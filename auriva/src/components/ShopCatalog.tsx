@@ -55,7 +55,7 @@ export function ShopCatalog({
   }, [initialProducts, category, suitType, search, maxPrice, sort]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-12 sm:py-16">
       <div className="border-b border-[#D8C5A5]/50 pb-8 mb-8">
         <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">AURIVA Edit</p>
         <h1 className="font-serif-luxury text-3xl sm:text-5xl text-[#302720] mb-3">{title}</h1>

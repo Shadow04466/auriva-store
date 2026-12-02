@@ -4,8 +4,8 @@ import { AurivaMonogram, AurivaWordmark } from "./Logo";
 
 export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
   return (
-    <footer className="bg-[#302720] text-[#F8F5EF] pt-16 pb-20 sm:pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#D8C5A5]/20">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#F8F5EF]/15">
+    <footer className="bg-[#302720] text-[#F8F5EF] pt-16 pb-24 px-4 sm:px-5 lg:px-6 border-t border-[#D8C5A5]/20">
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#F8F5EF]/15">
         <div>
           <div className="flex items-center gap-3 mb-4">
             <AurivaMonogram size={28} dark={false} />
@@ -66,7 +66,7 @@ export function Footer({ whatsappNumber }: { whatsappNumber: string }) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:pr-32 text-xs text-[#F8F5EF]/65">
+      <div className="max-w-[1600px] mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:pr-32 text-xs text-[#F8F5EF]/65">
         <p>© 2026 AURIVA. All Rights Reserved.</p>
         <div className="flex flex-wrap items-center gap-3">
           <span className="border border-[#F8F5EF]/25 px-2.5 py-1">Cash on Delivery</span>

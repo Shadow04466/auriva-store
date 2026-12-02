@@ -23,7 +23,7 @@ export default async function HomePage() {
     <div>
       {/* Hero Section */}
       <section className="relative bg-[#F1E9DC] overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[78vh]">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[78vh]">
           <div className="lg:col-span-6 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-14 lg:py-20 animate-fade-soft">
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#A39482] mb-4">
               Pakistani Edit · 2026
@@ -62,7 +62,7 @@ export default async function HomePage() {
 
       {/* Subtle Trust Bar */}
       <section className="border-b border-[#D8C5A5]/40 bg-[#F8F5EF] py-5 px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-[#302720]/85">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs text-[#302720]/85">
           <div className="flex items-center justify-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#8C9583] shrink-0" strokeWidth={1.5} />
             <span className="tracking-wide">Quality-Checked Fabrics</span>
@@ -83,7 +83,7 @@ export default async function HomePage() {
       </section>
 
       {/* Featured Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-16 sm:py-20">
         <div className="flex items-end justify-between mb-10">
           <div>
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">Curated Edits</p>
@@ -116,7 +116,7 @@ export default async function HomePage() {
       </section>
 
       {/* New Arrivals */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-12 sm:py-16">
         <div className="flex items-end justify-between mb-10">
           <div>
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">Season 2026</p>
@@ -139,7 +139,7 @@ export default async function HomePage() {
 
       {/* Brand Story Section */}
       <section className="bg-[#F1E9DC] my-10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
           <div className="lg:col-span-6 aspect-[4/3] lg:aspect-[5/4] overflow-hidden">
             <img
               src="/images/story-editorial.svg"
@@ -167,7 +167,7 @@ export default async function HomePage() {
       </section>
 
       {/* Best Sellers */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-14 sm:py-18">
         <div className="flex items-end justify-between mb-10">
           <div>
             <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">Most Loved</p>
@@ -211,7 +211,7 @@ export default async function HomePage() {
       </section>
 
       {/* Instagram Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-16 sm:py-20">
         <div className="text-center mb-10">
           <p className="text-[11px] tracking-[0.22em] uppercase text-[#A39482] mb-2">@aurivaofficial</p>
           <h2 className="font-serif-luxury text-3xl sm:text-4xl text-[#302720]">Styled with AURIVA</h2>

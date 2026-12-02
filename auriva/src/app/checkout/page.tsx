@@ -285,7 +285,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 py-12 sm:py-16">
       <h1 className="font-serif-luxury text-3xl sm:text-4xl text-[#302720] mb-8">Checkout (Pakistan)</h1>
 
       {cart.length === 0 ? (

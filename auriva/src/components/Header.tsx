@@ -102,7 +102,7 @@ export function Header({
           </div>
         )}
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-5 lg:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
           {/* Left Nav (Desktop) */}
           <nav className="hidden lg:flex items-center gap-7 text-xs tracking-[0.16em] uppercase text-[#302720]">
             <Link href="/shop" className="hover:text-[#A39482] transition-colors">
