@@ -8,12 +8,9 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 
 type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive";
 
-const STITCH_HERO_IMG =
-  "https://lh3.googleusercontent.com/aida/ALJJyrBKi65vfmBexSc2H0lCPxhc6n-fzNPgSlOopsIgwPhxsXaWHVYAY7eIdx4n7DNP11jNJ0Qx5vyzDuJH6T-ZsPUzX3p1ghvl1s_lVTXS_aTW4HU7G_BEcFgY3znXzxW5zrwpGgq4licRWXjLuvQC7rXtPBrEDcEi_qE1nMQ1KFhJxV_L5Z8-ExGqGTsxyNNSyiF44GtXIaGngmzWJWsYe2q7bu3EcEyQ2ZD6nbRERjx_CLNF-_inrKZ9";
-const STITCH_FESTIVE_IMG =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCt1W9Py3SCImnONVlAfLjVM6nkCtdIZFnvKtoPl3sMIWEKVQvdA3ERroIQEgwJ0Y8zldw7AW6b5P4tUND57OjUg_VaGR0ldA4kea1TKqj6Xr648tiUZPnYk0B5IQxaqLjnAPmSFdaeGE8eGz7xb9JUBJfFbWn91ML9xEy-d_gU_Fr-UeWN2pcC6w8bvWJjgKXWR2uCnInoRrgMBqvTNyLdKaCqDi1S2GbC8B1dav18dD0qXzaaj4YbZ8zY9A";
-const STITCH_LAWN_IMG =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCnJQwsxLvGYUkYZnWm4crZlPdCVphjB8VPHt4an0TXqKMpPfBLvQ0tK2eoyIOysLybGY3xWQ5WdLP3vw2a_5M_9TP05ENInU7drSbEeDVRS9ztjWdZThQvTq97Pv32vwLyigZiqbbK6rAMX1aWnszpbLN-LKMz2pJ9tRbP-FcBmDFu950G0s4WwVBmUUWVi1m0L3oRVlbXMjjZLf0ZGHMlQaHfpRdPE8wyk9dRWenJW4xxz48YV4ts";
+const STITCH_HERO_IMG = "/images/hero-lookbook.jpg";
+const STITCH_FESTIVE_IMG = "/images/editorial-festive.jpg";
+const STITCH_LAWN_IMG = "/images/editorial-lawn.jpg";
 
 export function StitchLookbookHome({
   settings,
