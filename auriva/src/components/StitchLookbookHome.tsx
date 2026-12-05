@@ -112,7 +112,7 @@ export function StitchLookbookHome({
                 href="/collections/premium"
                 className="text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18] border-b border-[#16100C] pb-1 whitespace-nowrap hover:text-[#6C5C48]"
               >
-                Shop Edit
+                View Collection
               </Link>
             </div>
           </article>
@@ -141,7 +141,7 @@ export function StitchLookbookHome({
                 href="/collections/lawn"
                 className="text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18] border-b border-[#16100C] pb-1 whitespace-nowrap hover:text-[#6C5C48]"
               >
-                Shop Edit
+                View Collection
               </Link>
             </div>
           </article>
