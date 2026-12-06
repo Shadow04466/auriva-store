@@ -17,14 +17,16 @@ export function AurivaWordmark({
       />
       <span className="flex flex-col leading-none text-left">
         <span
-          className={`font-serif-luxury text-xl sm:text-2xl tracking-[0.26em] uppercase font-medium ${
+          style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
+          className={`text-2xl sm:text-[28px] tracking-[0.28em] uppercase font-normal ${
             dark ? "text-[#1C1C18]" : "text-[#F8F5EF]"
           }`}
         >
           AURIVA
         </span>
         <span
-          className={`hidden sm:block text-[8px] tracking-[0.24em] uppercase mt-1 ${
+          style={{ fontFamily: "var(--font-sans), sans-serif" }}
+          className={`hidden sm:block text-[8px] sm:text-[9px] tracking-[0.24em] uppercase mt-1 ${
             dark ? "text-[#6C5C48]" : "text-[#D8C5A5]"
           }`}
         >
