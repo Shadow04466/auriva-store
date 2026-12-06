@@ -2,17 +2,36 @@ import React from "react";
 
 export function AurivaWordmark({
   dark = true,
-  className = "h-16 sm:h-20 w-auto",
+  className = "",
 }: {
   dark?: boolean;
   className?: string;
 }) {
   return (
-    <img
-      src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
-      alt="AURIVA"
-      className={`inline-block object-contain select-none ${className}`}
-    />
+    <span className={`inline-flex items-center gap-2.5 sm:gap-3 select-none ${className}`}>
+      <img
+        src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
+        alt=""
+        aria-hidden="true"
+        className="h-11 sm:h-12 w-auto object-contain shrink-0"
+      />
+      <span className="flex flex-col leading-none text-left">
+        <span
+          className={`font-serif-luxury text-xl sm:text-2xl tracking-[0.26em] uppercase font-medium ${
+            dark ? "text-[#1C1C18]" : "text-[#F8F5EF]"
+          }`}
+        >
+          AURIVA
+        </span>
+        <span
+          className={`hidden sm:block text-[8px] tracking-[0.24em] uppercase mt-1 ${
+            dark ? "text-[#6C5C48]" : "text-[#D8C5A5]"
+          }`}
+        >
+          Elegance in Every Thread
+        </span>
+      </span>
+    </span>
   );
 }
 

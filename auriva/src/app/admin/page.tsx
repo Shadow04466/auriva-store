@@ -46,8 +46,8 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-[#302720] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <AurivaWordmark dark={false} className="h-20 w-auto mx-auto mb-2" />
+        <div className="text-center mb-8 flex flex-col items-center">
+          <AurivaWordmark dark={false} className="mb-2" />
           <p className="text-[#A39482] text-xs tracking-[0.2em] uppercase">Admin Dashboard</p>
         </div>
         <form onSubmit={handleLogin} className="bg-[#F8F5EF] p-8 space-y-4">
