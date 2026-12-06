@@ -130,7 +130,7 @@ export function Header({
 
           {/* Center Logo */}
           <Link href="/" className="flex items-center justify-center">
-            <AurivaWordmark showMonogram={false} />
+            <AurivaWordmark />
           </Link>
 
           {/* Right Icons */}

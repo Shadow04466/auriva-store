@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     description: "Elegance, Woven in Tradition.",
   },
   icons: {
-    icon: "/images/auriva-logo-dark.png",
+    icon: "/images/cat-3piece.svg",
   },
 };
 
