@@ -17,7 +17,7 @@ export function Footer({
     <footer className="bg-[#FDF9F2] text-[#1C1C18] border-t border-[#D0C4BD] pt-10 pb-24 px-4 sm:px-6 lg:px-12">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-6 pb-8 border-b border-[#D0C4BD]">
         <Link href="/" className="inline-flex items-center">
-          <AurivaWordmark className="h-14 w-auto" />
+          <AurivaWordmark className="h-16 sm:h-20 w-auto" />
         </Link>
         <p className="text-[14px] text-[#4D4540]">
           Cash on Delivery · Easypaisa · JazzCash · 7-Day Exchange

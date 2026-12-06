@@ -2,7 +2,7 @@ import React from "react";
 
 export function AurivaWordmark({
   dark = true,
-  className = "h-14 sm:h-16 w-auto",
+  className = "h-16 sm:h-20 w-auto",
 }: {
   dark?: boolean;
   className?: string;
@@ -11,9 +11,7 @@ export function AurivaWordmark({
     <img
       src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
       alt="AURIVA"
-      className={`inline-block object-contain select-none ${
-        dark ? "mix-blend-multiply" : "rounded-sm"
-      } ${className}`}
+      className={`inline-block object-contain select-none ${className}`}
     />
   );
 }

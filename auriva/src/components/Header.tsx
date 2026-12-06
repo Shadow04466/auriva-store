@@ -102,7 +102,7 @@ export function Header({
           </div>
         )}
 
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-20 grid grid-cols-3 items-center">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-24 grid grid-cols-3 items-center">
           {/* Left Nav (Desktop) */}
           <nav className="hidden lg:flex items-center gap-6 text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18]">
             <Link href="/shop" className="hover:text-[#6C5C48] transition-colors">
