@@ -2,20 +2,24 @@ import React from "react";
 
 export function AurivaWordmark({
   dark = true,
+  showMonogram = true,
   className = "",
 }: {
   dark?: boolean;
+  showMonogram?: boolean;
   className?: string;
 }) {
   return (
     <span className={`inline-flex items-center gap-2.5 sm:gap-3 select-none ${className}`}>
-      <img
-        src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
-        alt=""
-        aria-hidden="true"
-        className="h-11 sm:h-12 w-auto object-contain shrink-0"
-      />
-      <span className="flex flex-col leading-none text-left">
+      {showMonogram && (
+        <img
+          src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
+          alt=""
+          aria-hidden="true"
+          className="h-11 sm:h-12 w-auto object-contain shrink-0"
+        />
+      )}
+      <span className={`flex flex-col leading-none ${showMonogram ? "text-left" : "text-center items-center"}`}>
         <span
           style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
           className={`text-2xl sm:text-[28px] tracking-[0.28em] uppercase font-normal ${
