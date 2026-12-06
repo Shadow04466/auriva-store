@@ -1,5 +1,6 @@
 ﻿import React from "react";
 import Link from "next/link";
+import { AurivaWordmark } from "./Logo";
 
 export function Footer({
   whatsappNumber,
@@ -15,8 +16,8 @@ export function Footer({
   return (
     <footer className="bg-[#FDF9F2] text-[#1C1C18] border-t border-[#D0C4BD] pt-10 pb-24 px-4 sm:px-6 lg:px-12">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-6 pb-8 border-b border-[#D0C4BD]">
-        <Link href="/" className="font-serif-luxury text-[28px] leading-[34px] tracking-widest text-[#1C1C18] uppercase">
-          AURIVA
+        <Link href="/" className="inline-flex items-center">
+          <AurivaWordmark className="h-14 w-auto" />
         </Link>
         <p className="text-[14px] text-[#4D4540]">
           Cash on Delivery · Easypaisa · JazzCash · 7-Day Exchange

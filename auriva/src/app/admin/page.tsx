@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AurivaWordmark } from "@/components/Logo";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
@@ -46,7 +47,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-[#302720] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <p className="text-[#D8C5A5] tracking-[0.3em] uppercase text-2xl font-serif-luxury mb-1">AURIVA</p>
+          <AurivaWordmark dark={false} className="h-20 w-auto mx-auto mb-2" />
           <p className="text-[#A39482] text-xs tracking-[0.2em] uppercase">Admin Dashboard</p>
         </div>
         <form onSubmit={handleLogin} className="bg-[#F8F5EF] p-8 space-y-4">

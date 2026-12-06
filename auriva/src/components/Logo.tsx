@@ -1,14 +1,20 @@
 import React from "react";
 
-export function AurivaWordmark({ dark = true }: { dark?: boolean }) {
+export function AurivaWordmark({
+  dark = true,
+  className = "h-14 sm:h-16 w-auto",
+}: {
+  dark?: boolean;
+  className?: string;
+}) {
   return (
-    <span
-      className={`font-serif-luxury inline-block text-2xl sm:text-3xl tracking-[0.28em] uppercase font-medium select-none ${
-        dark ? "text-[#302720]" : "text-[#F8F5EF]"
-      }`}
-    >
-      AURIVA
-    </span>
+    <img
+      src={dark ? "/images/auriva-logo-light.png" : "/images/auriva-logo-dark.png"}
+      alt="AURIVA"
+      className={`inline-block object-contain select-none ${
+        dark ? "mix-blend-multiply" : "rounded-sm"
+      } ${className}`}
+    />
   );
 }
 
