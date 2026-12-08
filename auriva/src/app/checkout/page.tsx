@@ -71,17 +71,19 @@ function PaymentDetailsBlock({
       )}
 
       {type === "bank" && (
-        <div className="space-y-1">
-          <p className="font-semibold text-[#302720]">🏦 Bank Transfer Details</p>
-          {settings.bank_name && (
-            <p><span className="text-[#A39482]">Bank:</span> {settings.bank_name}</p>
-          )}
-          {settings.bank_account_title && (
-            <p><span className="text-[#A39482]">Account Holder:</span> {settings.bank_account_title}</p>
-          )}
+        <div className="space-y-1 text-xs">
+          <p className="font-semibold text-[#302720]">🏦 Bank Deposit</p>
           <p>
-            <span className="text-[#A39482]">Account / IBAN:</span>{" "}
-            <strong>{settings.bank_account_number || "Not configured"}</strong>
+            <span className="text-[#A39482]">Bank Name:</span>{" "}
+            <strong className="text-[#302720]">{settings.bank_name || "Set in Admin → Settings"}</strong>
+          </p>
+          <p>
+            <span className="text-[#A39482]">Account Title:</span>{" "}
+            <strong className="text-[#302720]">{settings.bank_account_title || "AURIVA"}</strong>
+          </p>
+          <p>
+            <span className="text-[#A39482]">Account Number / IBAN:</span>{" "}
+            <strong className="text-[#302720]">{settings.bank_account_number || "Set in Admin → Settings"}</strong>
           </p>
         </div>
       )}
@@ -377,53 +379,60 @@ export default function CheckoutPage() {
               />
             </div>
 
-            <h2 className="font-serif-luxury text-2xl border-b border-[#D8C5A5]/50 pb-2 pt-3">Payment Method</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(settings?.payment_methods || ["Cash on Delivery (COD)", "Bank Transfer", "Easypaisa", "JazzCash"]).map(
-                (method) => (
-                  <label
-                    key={method}
-                    className={`flex items-center gap-3 p-3.5 border cursor-pointer text-xs ${
-                      paymentMethod === method ? "border-[#302720] bg-[#F1E9DC]" : "border-[#D8C5A5]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === method}
-                      onChange={() => {
-                        setPaymentMethod(method);
-                        if (getPaymentType(method) !== "cod") {
-                          setShowPaymentPopup(true);
-                        }
-                      }}
-                      className="accent-[#302720]"
-                    />
-                    <span>{method}</span>
-                  </label>
-                )
-              )}
-            </div>
+            <div className="pt-3">
+              <h2 className="font-serif-luxury text-2xl border-b border-[#D8C5A5]/50 pb-2">Payment</h2>
+              <p className="text-xs text-[#A39482] mt-2 mb-3">All transactions are secure and encrypted.</p>
+              <div className="border border-[#D8C5A5] divide-y divide-[#D8C5A5] bg-[#F8F5EF]">
+                {(settings?.payment_methods || ["Cash on Delivery (COD)", "Bank Deposit", "Easypaisa", "JazzCash"]).map(
+                  (rawMethod) => {
+                    const method = rawMethod === "Bank Transfer" ? "Bank Deposit" : rawMethod;
+                    const isSelected =
+                      paymentMethod === rawMethod ||
+                      (method === "Bank Deposit" && (paymentMethod === "Bank Deposit" || paymentMethod === "Bank Transfer"));
+                    const payType = getPaymentType(method);
 
-            {/* ── Payment Details Box ── */}
-            {settings && (
-              <div className="mt-3 p-4 bg-[#F1E9DC] border border-[#D8C5A5]">
-                <PaymentDetailsBlock
-                  type={getPaymentType(paymentMethod)}
-                  settings={settings}
-                  amountPkr={totalPkr}
-                />
-                {getPaymentType(paymentMethod) !== "cod" && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPaymentPopup(true)}
-                    className="mt-3 text-[11px] underline text-[#302720] hover:text-[#A39482] tracking-wider uppercase"
-                  >
-                    View All Bank &amp; Payment Details
-                  </button>
+                    return (
+                      <div
+                        key={rawMethod}
+                        className={`transition-colors ${
+                          isSelected ? "bg-[#F1E9DC]/80 ring-1 ring-inset ring-[#302720]" : "bg-[#F8F5EF]"
+                        }`}
+                      >
+                        <label className="flex items-center gap-3 p-4 cursor-pointer text-xs font-medium text-[#302720]">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            checked={isSelected}
+                            onChange={() => setPaymentMethod(method)}
+                            className="accent-[#302720]"
+                          />
+                          <span>{method}</span>
+                        </label>
+
+                        {isSelected && settings && (
+                          <div className="px-4 pb-4 pt-1 border-t border-[#D8C5A5]/60 bg-[#F1E9DC]/50">
+                            <PaymentDetailsBlock
+                              type={payType}
+                              settings={settings}
+                              amountPkr={totalPkr}
+                            />
+                            {payType !== "cod" && (
+                              <button
+                                type="button"
+                                onClick={() => setShowPaymentPopup(true)}
+                                className="mt-2.5 text-[11px] underline text-[#302720] hover:text-[#A39482] tracking-wider uppercase"
+                              >
+                                View All Bank &amp; Payment Details
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                 )}
               </div>
-            )}
+            </div>
           </div>
 
           <div className="lg:col-span-5 bg-[#F1E9DC]/70 p-6 border border-[#D8C5A5]/50 h-fit">
@@ -531,7 +540,7 @@ export default function CheckoutPage() {
 
               {(settings.bank_name || settings.bank_account_number || settings.bank_account_title) && (
                 <div className={`p-3.5 border ${getPaymentType(paymentMethod) === "bank" ? "border-[#302720] bg-[#F1E9DC]/70" : "border-[#D8C5A5]"}`}>
-                  <p className="font-semibold text-[#302720] mb-1">🏦 Bank Transfer</p>
+                  <p className="font-semibold text-[#302720] mb-1">🏦 Bank Deposit</p>
                   {settings.bank_name && <p><span className="text-[#A39482]">Bank:</span> {settings.bank_name}</p>}
                   {settings.bank_account_title && <p><span className="text-[#A39482]">Account Holder:</span> {settings.bank_account_title}</p>}
                   {settings.bank_account_number && <p><span className="text-[#A39482]">Account / IBAN:</span> <strong>{settings.bank_account_number}</strong></p>}

@@ -510,7 +510,7 @@ async function seedIfEmpty(db: Client) {
       }),
       payment_methods_json: JSON.stringify([
         "Cash on Delivery (COD)",
-        "Bank Transfer",
+        "Bank Deposit",
         "Easypaisa",
         "JazzCash",
       ]),
