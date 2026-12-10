@@ -543,6 +543,22 @@ async function seedIfEmpty(db: Client) {
     sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value IN ('923001234567', '923052837483')",
     args: ["923060446659"],
   });
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO settings (key, value) VALUES ('instagram_url', ?)",
+    args: ["https://www.instagram.com/store.auriva"],
+  });
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO settings (key, value) VALUES ('facebook_url', ?)",
+    args: ["https://www.facebook.com/store.auriva"],
+  });
+  await db.execute({
+    sql: "UPDATE settings SET value = ? WHERE key = 'instagram_url' AND value = 'https://instagram.com/aurivaofficial'",
+    args: ["https://www.instagram.com/store.auriva"],
+  });
+  await db.execute({
+    sql: "UPDATE settings SET value = ? WHERE key = 'facebook_url' AND value = 'https://facebook.com/aurivaofficial'",
+    args: ["https://www.facebook.com/store.auriva"],
+  });
 
   // Remove any invalid-email test contact messages from earlier audits
   await db.execute("DELETE FROM contact_messages WHERE email != '' AND email NOT LIKE '%@%.%'");
@@ -794,8 +810,8 @@ export async function getSettings(): Promise<StoreSettings> {
     bank_account_number: map.bank_account_number || "",
     payment_qr_url: map.payment_qr_url || "",
     cod_instructions: map.cod_instructions || "Pay the rider when your order arrives. No advance required.",
-    instagram_url: map.instagram_url ?? "https://instagram.com/aurivaofficial",
-    facebook_url: map.facebook_url ?? "https://facebook.com/aurivaofficial",
+    instagram_url: map.instagram_url ?? "https://www.instagram.com/store.auriva",
+    facebook_url: map.facebook_url ?? "https://www.facebook.com/store.auriva",
     tiktok_url: map.tiktok_url ?? "https://tiktok.com/@aurivaofficial",
     store_theme: map.store_theme || "ivory-espresso",
   };
