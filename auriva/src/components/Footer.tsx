@@ -1,6 +1,6 @@
 ﻿import React from "react";
 import Link from "next/link";
-import { Truck, RotateCcw, Store, Banknote } from "lucide-react";
+import { Truck, RotateCcw, Store } from "lucide-react";
 import {
   FaCcVisa,
   FaFacebookF,
@@ -61,20 +61,8 @@ export function Footer({
             AURIVA
           </Link>
 
-          {/* Payment methods — uniform white chips, same height */}
+          {/* Payment methods — logo-only white chips: Visa, Mastercard, PayPak */}
           <div className="flex flex-wrap items-center gap-2.5" aria-label="Accepted payment methods">
-            {/* Mastercard — official two-circle mark */}
-            <span
-              title="Mastercard"
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
-              <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true">
-                <circle cx="9.5" cy="8" r="6.5" fill="#EB001B" />
-                <circle cx="16.5" cy="8" r="6.5" fill="#F79E1B" fillOpacity="0.9" />
-              </svg>
-              <span className="text-[11px] font-semibold tracking-wide text-[#1C1C18]">Mastercard</span>
-            </span>
-
             {/* Visa */}
             <span
               title="Visa"
@@ -83,29 +71,34 @@ export function Footer({
               <FaCcVisa className="h-[22px] w-auto text-[#1A1F71]" aria-hidden="true" />
             </span>
 
-            {/* Cash on Delivery */}
+            {/* Mastercard — official two-circle mark */}
             <span
-              title="Cash on Delivery"
+              title="Mastercard"
+              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            >
+              <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">
+                <circle cx="11" cy="9" r="7" fill="#EB001B" />
+                <circle cx="19" cy="9" r="7" fill="#F79E1B" fillOpacity="0.9" />
+              </svg>
+            </span>
+
+            {/* PayPak */}
+            <span
+              title="PayPak"
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
             >
-              <Banknote className="h-4 w-4 text-[#1C1C18]" strokeWidth={1.75} aria-hidden="true" />
-              <span className="text-[11px] font-bold tracking-wider text-[#1C1C18]">COD</span>
-            </span>
-
-            {/* Easypaisa */}
-            <span
-              title="Easypaisa"
-              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
-              <span className="text-[12px] font-extrabold lowercase tracking-tight text-[#0B7B3E]">easypaisa</span>
-            </span>
-
-            {/* JazzCash */}
-            <span
-              title="JazzCash"
-              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
-              <span className="text-[12px] font-extrabold tracking-tight text-[#ED1C24]">JazzCash</span>
+              <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
+                <path
+                  d="M10 1C4.5 1 1 4.8 1 9c0 2.6 1.4 4.6 3.6 5.6C6.4 11.5 8.2 6.5 10 1Z"
+                  fill="#009444"
+                />
+                <path
+                  d="M11.5 1c3.8 1 6.6 4 7.5 7.6-2.8 1-5.6-2.2-7.5-7.6Z"
+                  fill="#009444"
+                  fillOpacity="0.6"
+                />
+              </svg>
+              <span className="text-[13px] font-extrabold lowercase tracking-tight text-[#009444]">paypak</span>
             </span>
           </div>
 
