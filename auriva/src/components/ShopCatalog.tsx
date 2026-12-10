@@ -28,6 +28,7 @@ export function ShopCatalog({
     if (category !== "all") {
       if (category === "new-arrivals") list = list.filter((p) => p.is_new_arrival);
       else if (category === "best-sellers") list = list.filter((p) => p.is_best_seller);
+      else if (category === "sale") list = list.filter((p) => p.discount_price_pkr !== null && p.discount_price_pkr < p.price_pkr);
       else if (category === "2-piece") list = list.filter((p) => p.suit_type === "2-Piece");
       else if (category === "3-piece") list = list.filter((p) => p.suit_type === "3-Piece");
       else list = list.filter((p) => p.category_slug === category);
@@ -79,6 +80,7 @@ export function ShopCatalog({
           <option value="all">All Collections</option>
           <option value="new-arrivals">New Arrivals</option>
           <option value="best-sellers">Best Sellers</option>
+          <option value="sale">On Sale</option>
           <option value="lawn">Lawn Collection</option>
           <option value="premium">Premium Collection</option>
           <option value="3-piece">3-Piece Collection</option>

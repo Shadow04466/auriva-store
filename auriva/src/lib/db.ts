@@ -497,7 +497,7 @@ async function seedIfEmpty(db: Client) {
       hero_title: "Elegance in Every Thread.",
       hero_subtitle: "Discover timeless Pakistani fashion, thoughtfully curated for the woman who appreciates beauty in every detail.",
       campaign_title: "Your Style. Your Story. Your AURIVA.",
-      whatsapp_number: "923052837483",
+      whatsapp_number: "923060446659",
       default_shipping_pkr: "250",
       free_shipping_threshold_pkr: "6000",
       city_shipping_json: JSON.stringify({
@@ -540,8 +540,8 @@ async function seedIfEmpty(db: Client) {
     args: [],
   });
   await db.execute({
-    sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value = '923001234567'",
-    args: ["923052837483"],
+    sql: "UPDATE settings SET value = ? WHERE key = 'whatsapp_number' AND value IN ('923001234567', '923052837483')",
+    args: ["923060446659"],
   });
 
   // Remove any invalid-email test contact messages from earlier audits
@@ -778,7 +778,7 @@ export async function getSettings(): Promise<StoreSettings> {
     hero_title: map.hero_title || "Elegance in Every Thread.",
     hero_subtitle: map.hero_subtitle || "",
     campaign_title: map.campaign_title || "Your Style. Your Story. Your AURIVA.",
-    whatsapp_number: map.whatsapp_number || "923052837483",
+    whatsapp_number: map.whatsapp_number || "923060446659",
     default_shipping_pkr: Number(map.default_shipping_pkr || 250),
     free_shipping_threshold_pkr: Number(map.free_shipping_threshold_pkr || 6000),
     city_shipping: JSON.parse(map.city_shipping_json || "{}"),

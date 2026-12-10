@@ -6,7 +6,7 @@ import type { Product, StoreSettings } from "@/lib/types";
 import { useStore } from "@/components/StoreProvider";
 import { NewsletterForm } from "@/components/NewsletterForm";
 
-type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive";
+type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive" | "Sale";
 
 const STITCH_HERO_IMG = "/images/hero-lookbook.jpg";
 const STITCH_FESTIVE_IMG = "/images/editorial-festive.jpg";
@@ -34,6 +34,10 @@ export function StitchLookbookHome({
           p.category_slug === "premium" ||
           p.collection_tag.toLowerCase().includes("festive") ||
           p.season.toLowerCase().includes("festive")
+      );
+    } else if (activeTab === "Sale") {
+      list = products.filter(
+        (p) => p.discount_price_pkr !== null && p.discount_price_pkr < p.price_pkr
       );
     }
     return list.slice(0, 6);
@@ -160,8 +164,8 @@ export function StitchLookbookHome({
             </h2>
           </div>
 
-          <div className="flex items-center gap-4">
-            {(["All", "3-Piece", "2-Piece", "Festive"] as TabFilter[]).map((tab) => (
+          <div className="flex items-center gap-4 flex-wrap">
+            {(["All", "3-Piece", "2-Piece", "Festive", "Sale"] as TabFilter[]).map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -195,11 +199,15 @@ export function StitchLookbookHome({
                     alt={p.name}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
-                  {p.stock <= 0 && (
-                    <span className="absolute top-3 left-3 bg-[#2C2520] text-[#F5F1EA] text-[10px] uppercase tracking-widest px-2.5 py-1">
-                      Sold Out
+                  {p.stock <= 0 ? (
+                    <span className="absolute top-3 left-3 bg-[#16100C] text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+                      Sold
                     </span>
-                  )}
+                  ) : p.discount_price_pkr !== null && p.discount_price_pkr < p.price_pkr ? (
+                    <span className="absolute top-3 left-3 bg-[#182A1D] text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+                      Sale
+                    </span>
+                  ) : null}
                 </Link>
                 <div className="p-4 flex flex-col gap-1 flex-1">
                   <p className="text-[11px] font-bold tracking-[1.4px] uppercase text-[#6C5C48]">

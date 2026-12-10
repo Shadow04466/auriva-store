@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, Upload, X, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, X, Check, Pin } from "lucide-react";
 import AdminShell from "@/components/AdminShell";
 import type { Product } from "@/lib/types";
 
@@ -85,6 +85,16 @@ export default function AdminProductsPage() {
           }
         : p
     );
+  };
+
+  const pinImageAsMain = (idx: number) => {
+    setEditing((p) => {
+      if (!p || !Array.isArray(p.images) || idx <= 0 || idx >= p.images.length) return p;
+      const next = [...p.images];
+      const [selected] = next.splice(idx, 1);
+      next.unshift(selected);
+      return { ...p, images: next };
+    });
   };
 
   const loadProducts = useCallback(async () => {
@@ -264,8 +274,13 @@ export default function AdminProductsPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               {(Array.isArray(editing.images) ? editing.images : []).map((img, idx) => (
-                <div key={idx} className="relative w-20 h-24 border border-[#D8C5A5] bg-[#F1E9DC] overflow-hidden">
-                  <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                <div
+                  key={idx}
+                  className={`relative w-24 h-28 border overflow-hidden bg-[#F1E9DC] ${
+                    idx === 0 ? "border-[#302720] ring-1 ring-[#302720]" : "border-[#D8C5A5]"
+                  }`}
+                >
+                  <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover object-top" />
                   <button
                     type="button"
                     aria-label="Remove image"
@@ -274,6 +289,19 @@ export default function AdminProductsPage() {
                   >
                     <X className="w-3 h-3" />
                   </button>
+                  {idx === 0 ? (
+                    <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 bg-[#182A1D] text-white px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                      <Pin className="w-2.5 h-2.5" /> Main
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => pinImageAsMain(idx)}
+                      className="absolute bottom-1 left-1 inline-flex items-center gap-1 bg-[#302720]/90 hover:bg-[#302720] text-[#F8F5EF] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                    >
+                      <Pin className="w-2.5 h-2.5" /> Pin Main
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

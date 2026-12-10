@@ -42,11 +42,19 @@ export function ProductCard({
           />
         </Link>
 
-        {badge && (
+        {product.stock <= 0 ? (
+          <span className="absolute top-3 left-3 bg-[#16100C] text-white px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] uppercase">
+            Sold
+          </span>
+        ) : product.discount_price_pkr !== null && product.discount_price_pkr < product.price_pkr ? (
+          <span className="absolute top-3 left-3 bg-[#182A1D] text-white px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] uppercase">
+            Sale
+          </span>
+        ) : badge ? (
           <span className="absolute top-3 left-3 bg-[#F8F5EF]/95 text-[#302720] px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase">
             {badge}
           </span>
-        )}
+        ) : null}
 
         <button
           type="button"
