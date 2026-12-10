@@ -1045,14 +1045,45 @@ export async function getOrdersByPhone(phone: string): Promise<Order[]> {
   return all.filter((o) => o.phone.replace(/\D/g, "").endsWith(normalized));
 }
 
+const STOCK_RESTORE_STATUSES = new Set<OrderStatus>(["Cancelled", "Returned"]);
+
 export async function updateOrderStatus(id: number, status: OrderStatus): Promise<Order | null> {
   const db = await ensureDb();
+  const prevRes = await db.execute({ sql: "SELECT status FROM orders WHERE id = ?", args: [id] });
+  const prevRow = prevRes.rows[0];
+  if (!prevRow) return null;
+  const prevStatus = String(prevRow.status) as OrderStatus;
+
   await db.execute({ sql: "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?", args: [status, id] });
   const res = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
   const row = res.rows[0] as unknown as Order | undefined;
   if (!row) return null;
+
   const itemsRes = await db.execute({ sql: "SELECT * FROM order_items WHERE order_id = ?", args: [id] });
-  return { ...row, items: itemsRes.rows as unknown as OrderItem[] };
+  const items = itemsRes.rows as unknown as OrderItem[];
+
+  // Restore stock when an active order is Cancelled or Returned; re-deduct if reactivated
+  const wasRestored = STOCK_RESTORE_STATUSES.has(prevStatus);
+  const nowRestored = STOCK_RESTORE_STATUSES.has(status);
+  if (!wasRestored && nowRestored) {
+    for (const item of items) {
+      await db.execute({
+        sql: "UPDATE products SET stock = stock + ?, updated_at = datetime('now') WHERE id = ?",
+        args: [Number(item.quantity), Number(item.product_id)],
+      });
+    }
+    productsCache = null;
+  } else if (wasRestored && !nowRestored) {
+    for (const item of items) {
+      await db.execute({
+        sql: "UPDATE products SET stock = MAX(0, stock - ?), updated_at = datetime('now') WHERE id = ?",
+        args: [Number(item.quantity), Number(item.product_id)],
+      });
+    }
+    productsCache = null;
+  }
+
+  return { ...row, items };
 }
 
 export async function recordVisitorEvent(input: {
