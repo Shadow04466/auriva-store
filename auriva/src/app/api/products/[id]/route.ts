@@ -13,7 +13,20 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ product: updated });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 400 });
+    const msg = (err as Error).message || "";
+    if (msg.includes("products.product_code")) {
+      return NextResponse.json(
+        { error: "Product Code already exists on another product. Please use a unique Product Code." },
+        { status: 409 }
+      );
+    }
+    if (msg.includes("products.slug")) {
+      return NextResponse.json(
+        { error: "URL slug already exists on another product." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 }
 

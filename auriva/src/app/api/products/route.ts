@@ -73,6 +73,19 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 400 });
+    const msg = (err as Error).message || "";
+    if (msg.includes("products.product_code")) {
+      return NextResponse.json(
+        { error: "Product Code already exists. Please use a unique Product Code (e.g. AUR-3P-112)." },
+        { status: 409 }
+      );
+    }
+    if (msg.includes("products.slug")) {
+      return NextResponse.json(
+        { error: "A product with a similar URL slug already exists. Please slightly change the product name." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 }
