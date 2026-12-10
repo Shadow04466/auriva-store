@@ -1,6 +1,8 @@
 ﻿import type { Metadata } from "next";
 import { getProducts } from "@/lib/db";
 import { ShopCatalog } from "@/components/ShopCatalog";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Shop All Suits",
@@ -23,11 +25,29 @@ export default async function ShopPage({
     ...p,
     images: p.images.slice(0, 1),
   }));
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Shop All Suits — AURIVA",
+    url: `${SITE_URL}/shop`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: products.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: p.name,
+        url: `${SITE_URL}/products/${p.slug}`,
+      })),
+    },
+  };
   return (
-    <ShopCatalog
-      initialProducts={products}
-      initialCategory={sp.category || "all"}
-      initialSearch={sp.search || ""}
-    />
+    <>
+      <JsonLd data={collectionSchema} />
+      <ShopCatalog
+        initialProducts={products}
+        initialCategory={sp.category || "all"}
+        initialSearch={sp.search || ""}
+      />
+    </>
   );
 }

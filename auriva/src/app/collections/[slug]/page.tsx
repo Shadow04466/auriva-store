@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProducts } from "@/lib/db";
 import { ShopCatalog } from "@/components/ShopCatalog";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/site";
 
 const COLLECTION_META: Record<string, { title: string; subtitle: string }> = {
   "new-arrivals": {
@@ -52,12 +54,45 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
     ...p,
     images: p.images.slice(0, 1),
   }));
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${meta.title} — AURIVA`,
+    url: `${SITE_URL}/collections/${slug}`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: products.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: p.name,
+        url: `${SITE_URL}/products/${p.slug}`,
+      })),
+    },
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: meta.title,
+        item: `${SITE_URL}/collections/${slug}`,
+      },
+    ],
+  };
   return (
-    <ShopCatalog
-      initialProducts={products}
-      initialCategory={slug}
-      title={meta.title}
-      subtitle={meta.subtitle}
-    />
+    <>
+      <JsonLd data={collectionSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <ShopCatalog
+        initialProducts={products}
+        initialCategory={slug}
+        title={meta.title}
+        subtitle={meta.subtitle}
+      />
+    </>
   );
 }

@@ -2,6 +2,8 @@
 import { Baskervville, Cormorant_Garamond, Manrope, PT_Sans } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
+import { SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { StoreProvider } from "@/components/StoreProvider";
 import { StorefrontShell } from "@/components/StorefrontShell";
 
@@ -31,7 +33,7 @@ const ptSans = PT_Sans({
   variable: "--font-pt-sans",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -74,19 +76,53 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
     name: "AURIVA",
     url: siteUrl,
     slogan: "Elegance, Woven in Tradition.",
+    description:
+      "AURIVA is a premium Pakistani women's unstitched clothing brand from Faisalabad — 2-piece and 3-piece lawn, cotton, jacquard and chiffon suits with nationwide Cash on Delivery.",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Faisalabad",
+      addressCountry: "PK",
+    },
     areaServed: "PK",
+    sameAs: [settings.instagram_url, settings.facebook_url, settings.tiktok_url].filter(
+      (u): u is string => typeof u === "string" && u.length > 0
+    ),
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: settings.whatsapp_number ? `+${settings.whatsapp_number}` : undefined,
+      areaServed: "PK",
+      availableLanguage: ["English", "Urdu"],
+    },
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    url: siteUrl,
+    name: "AURIVA",
+    publisher: { "@id": `${siteUrl}/#organization` },
+    inLanguage: "en",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${baskervville.variable} ${ptSans.variable}`}>
       <body className="min-h-screen flex flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-        />
+        <JsonLd data={orgSchema} />
+        <JsonLd data={websiteSchema} />
         <StoreProvider>
           <StorefrontShell
             announcementText={settings.announcement_text}

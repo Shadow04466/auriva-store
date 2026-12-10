@@ -1,6 +1,8 @@
 import React from "react";
 import { getProducts, getSettings } from "@/lib/db";
 import { StitchLookbookHome } from "@/components/StitchLookbookHome";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/site";
 import type { Product } from "@/lib/types";
 
 // ISR: homepage HTML is cached on the CDN for 5 minutes instead of being
@@ -43,5 +45,22 @@ export default async function HomePage() {
     .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
     .map((p) => ({ ...p, images: p.images.slice(0, 1) }));
 
-  return <StitchLookbookHome settings={settings} products={products} />;
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Featured AURIVA Suits",
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: p.name,
+      url: `${SITE_URL}/products/${p.slug}`,
+    })),
+  };
+
+  return (
+    <>
+      <JsonLd data={itemListSchema} />
+      <StitchLookbookHome settings={settings} products={products} />
+    </>
+  );
 }
