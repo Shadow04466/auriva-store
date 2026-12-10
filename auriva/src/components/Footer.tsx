@@ -61,32 +61,23 @@ export function Footer({
             AURIVA
           </Link>
 
-          {/* Payment methods — logo-only white chips: Visa, Mastercard, PayPak */}
-          <div className="flex flex-wrap items-center gap-2.5" aria-label="Accepted payment methods">
+          {/* Payment methods — logos only, transparent, straight on the footer */}
+          <div className="flex flex-wrap items-center gap-4" aria-label="Accepted payment methods">
             {/* Visa */}
-            <span
-              title="Visa"
-              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
-              <FaCcVisa className="h-[22px] w-auto text-[#1A1F71]" aria-hidden="true" />
+            <span title="Visa" className="inline-flex h-9 items-center">
+              <FaCcVisa className="h-[24px] w-auto text-[#1A1F71]" aria-hidden="true" />
             </span>
 
             {/* Mastercard — official two-circle mark */}
-            <span
-              title="Mastercard"
-              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
-              <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">
+            <span title="Mastercard" className="inline-flex h-9 items-center">
+              <svg width="32" height="19" viewBox="0 0 30 18" aria-hidden="true">
                 <circle cx="11" cy="9" r="7" fill="#EB001B" />
                 <circle cx="19" cy="9" r="7" fill="#F79E1B" fillOpacity="0.9" />
               </svg>
             </span>
 
             {/* PayPak */}
-            <span
-              title="PayPak"
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
-            >
+            <span title="PayPak" className="inline-flex h-9 items-center gap-1.5">
               <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
                 <path
                   d="M10 1C4.5 1 1 4.8 1 9c0 2.6 1.4 4.6 3.6 5.6C6.4 11.5 8.2 6.5 10 1Z"
