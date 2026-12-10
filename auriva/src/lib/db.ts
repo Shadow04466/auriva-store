@@ -631,7 +631,17 @@ function mapProduct(row: Record<string, unknown>): Product {
     dupatta_fabric: String(row.dupatta_fabric),
     embroidery_details: String(row.embroidery_details),
     print_details: String(row.print_details),
-    images: JSON.parse(String(row.images_json || "[]")),
+    images: (JSON.parse(String(row.images_json || "[]")) as unknown[]).map(
+      (src, idx) =>
+        // Product photos are stored in the DB as data-URI JPEGs. Sending
+        // those inline made the homepage ~17 MB. Serve them instead as
+        // short URLs: the /api/product-images route decodes the data URI
+        // server-side, and next/image then optimizes/caches the bytes.
+        // Plain file/SVG URLs pass through unchanged.
+        typeof src === "string" && src.startsWith("data:")
+          ? `/api/product-images/${String(row.slug)}/${idx}`
+          : String(src ?? "")
+    ),
     is_new_arrival: Boolean(row.is_new_arrival),
     is_best_seller: Boolean(row.is_best_seller),
     is_featured: Boolean(row.is_featured),
@@ -718,6 +728,44 @@ export async function getProducts(filters?: {
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const all = await getProducts();
   return all.find((p) => p.slug === slug) || null;
+}
+
+/**
+ * Raw image bytes for one product photo, for the /api/product-images route.
+ * Reads images_json directly (getProducts/mapProduct already replaced
+ * data URIs with API URLs, so it cannot supply the original bytes).
+ * Returns null for anything that is not a data-URI image in the DB.
+ */
+export async function getProductImageDataBySlug(
+  slug: string,
+  index: number
+): Promise<{ mime: string; buffer: Buffer } | null> {
+  if (!/^[a-z0-9-]{1,150}$/.test(slug)) return null;
+  if (!Number.isInteger(index) || index < 0 || index > 20) return null;
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT images_json FROM products WHERE slug = ?",
+    args: [slug],
+  });
+  const row = res.rows[0] as unknown as Record<string, unknown> | undefined;
+  if (!row) return null;
+  let images: unknown;
+  try {
+    images = JSON.parse(String(row.images_json || "[]"));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(images)) return null;
+  const src = images[index];
+  if (typeof src !== "string") return null;
+  const cleaned = src.replace(/\s+/g, "");
+  const match = cleaned.match(
+    /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/
+  );
+  if (!match) return null;
+  const buffer = Buffer.from(match[2], "base64");
+  if (buffer.length === 0 || buffer.length > 5_000_000) return null;
+  return { mime: match[1], buffer };
 }
 
 export async function createProduct(input: Omit<Product, "id" | "created_at">): Promise<Product> {
