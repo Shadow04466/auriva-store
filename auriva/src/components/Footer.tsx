@@ -22,80 +22,81 @@ export function Footer({
 }) {
   return (
     <footer className="bg-[#FDF9F2] text-[#1C1C18]">
-      {/* Premium 3-Icon Trust Strip (Sapphire / Stitch Style) */}
-      <div className="bg-[#F7F3EC] border-t border-[#D0C4BD] py-10 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-[1100px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-          <Link href="/track-order" className="group flex flex-col items-center gap-3">
-            <div className="w-12 h-12 rounded-full border border-[#D0C4BD] bg-[#FDF9F2] flex items-center justify-center group-hover:border-[#16100C] transition-colors">
-              <Truck className="w-5 h-5 text-[#16100C]" strokeWidth={1.35} />
+      {/* Main Footer — one compact row: brand + payments left, trust links right */}
+      <div className="border-t border-[#D0C4BD] pt-8 pb-24 px-4 sm:px-6 lg:px-12">
+        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-8 border-b border-[#D0C4BD]">
+          {/* Left: brand + payment methods */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/" className="font-serif-luxury text-[28px] leading-[34px] tracking-widest text-[#1C1C18] uppercase">
+              AURIVA
+            </Link>
+
+            {/* Payment methods — logos only, transparent, straight on the footer */}
+            <div className="flex flex-wrap items-center gap-4" aria-label="Accepted payment methods">
+              {/* Visa */}
+              <span title="Visa" className="inline-flex h-9 items-center">
+                <FaCcVisa className="h-[24px] w-auto text-[#1A1F71]" aria-hidden="true" />
+              </span>
+
+              {/* Mastercard — official two-circle mark */}
+              <span title="Mastercard" className="inline-flex h-9 items-center">
+                <svg width="32" height="19" viewBox="0 0 30 18" aria-hidden="true">
+                  <circle cx="11" cy="9" r="7" fill="#EB001B" />
+                  <circle cx="19" cy="9" r="7" fill="#F79E1B" fillOpacity="0.9" />
+                </svg>
+              </span>
+
+              {/* PayPak */}
+              <span title="PayPak" className="inline-flex h-9 items-center gap-1.5">
+                <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
+                  <path
+                    d="M10 1C4.5 1 1 4.8 1 9c0 2.6 1.4 4.6 3.6 5.6C6.4 11.5 8.2 6.5 10 1Z"
+                    fill="#009444"
+                  />
+                  <path
+                    d="M11.5 1c3.8 1 6.6 4 7.5 7.6-2.8 1-5.6-2.2-7.5-7.6Z"
+                    fill="#009444"
+                    fillOpacity="0.6"
+                  />
+                </svg>
+                <span className="text-[13px] font-extrabold lowercase tracking-tight text-[#009444]">paypak</span>
+              </span>
             </div>
-            <span className="text-[11px] font-bold tracking-[2px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-              Order Tracking
-            </span>
-          </Link>
-
-          <Link href="/policies/returns" className="group flex flex-col items-center gap-3">
-            <div className="w-12 h-12 rounded-full border border-[#D0C4BD] bg-[#FDF9F2] flex items-center justify-center group-hover:border-[#16100C] transition-colors">
-              <RotateCcw className="w-5 h-5 text-[#16100C]" strokeWidth={1.35} />
-            </div>
-            <span className="text-[11px] font-bold tracking-[2px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-              Exchanges &amp; Returns
-            </span>
-          </Link>
-
-          <Link href="/about" className="group flex flex-col items-center gap-3">
-            <div className="w-12 h-12 rounded-full border border-[#D0C4BD] bg-[#FDF9F2] flex items-center justify-center group-hover:border-[#16100C] transition-colors">
-              <Store className="w-5 h-5 text-[#16100C]" strokeWidth={1.35} />
-            </div>
-            <span className="text-[11px] font-bold tracking-[2px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-              Our Studio
-            </span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Main Footer */}
-      <div className="border-t border-[#D0C4BD] pt-10 pb-24 px-4 sm:px-6 lg:px-12">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-6 pb-8 border-b border-[#D0C4BD]">
-          <Link href="/" className="font-serif-luxury text-[28px] leading-[34px] tracking-widest text-[#1C1C18] uppercase">
-            AURIVA
-          </Link>
-
-          {/* Payment methods — logos only, transparent, straight on the footer */}
-          <div className="flex flex-wrap items-center gap-4" aria-label="Accepted payment methods">
-            {/* Visa */}
-            <span title="Visa" className="inline-flex h-9 items-center">
-              <FaCcVisa className="h-[24px] w-auto text-[#1A1F71]" aria-hidden="true" />
-            </span>
-
-            {/* Mastercard — official two-circle mark */}
-            <span title="Mastercard" className="inline-flex h-9 items-center">
-              <svg width="32" height="19" viewBox="0 0 30 18" aria-hidden="true">
-                <circle cx="11" cy="9" r="7" fill="#EB001B" />
-                <circle cx="19" cy="9" r="7" fill="#F79E1B" fillOpacity="0.9" />
-              </svg>
-            </span>
-
-            {/* PayPak */}
-            <span title="PayPak" className="inline-flex h-9 items-center gap-1.5">
-              <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
-                <path
-                  d="M10 1C4.5 1 1 4.8 1 9c0 2.6 1.4 4.6 3.6 5.6C6.4 11.5 8.2 6.5 10 1Z"
-                  fill="#009444"
-                />
-                <path
-                  d="M11.5 1c3.8 1 6.6 4 7.5 7.6-2.8 1-5.6-2.2-7.5-7.6Z"
-                  fill="#009444"
-                  fillOpacity="0.6"
-                />
-              </svg>
-              <span className="text-[13px] font-extrabold lowercase tracking-tight text-[#009444]">paypak</span>
-            </span>
           </div>
 
-          <p className="text-[11px] font-bold tracking-[1.4px] uppercase text-[#4D4540]">
-            © 2026 AURIVA
-          </p>
+          {/* Right: trust links + copyright */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/track-order" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <Truck className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Order Tracking
+              </span>
+            </Link>
+
+            <Link href="/policies/returns" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <RotateCcw className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Exchanges &amp; Returns
+              </span>
+            </Link>
+
+            <Link href="/about" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <Store className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Our Studio
+              </span>
+            </Link>
+
+            <p className="text-[11px] font-bold tracking-[1.4px] uppercase text-[#4D4540]">
+              © 2026 AURIVA
+            </p>
+          </div>
         </div>
 
         <div className="max-w-[1600px] mx-auto pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#4D4540]">
