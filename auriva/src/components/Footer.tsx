@@ -1,6 +1,13 @@
 ﻿import React from "react";
 import Link from "next/link";
-import { Truck, RotateCcw, Store } from "lucide-react";
+import { Truck, RotateCcw, Store, Banknote } from "lucide-react";
+import {
+  FaCcVisa,
+  FaFacebookF,
+  FaInstagram,
+  FaTiktok,
+  FaWhatsapp,
+} from "react-icons/fa";
 
 export function Footer({
   whatsappNumber,
@@ -54,41 +61,51 @@ export function Footer({
             AURIVA
           </Link>
 
-          {/* Payment Badges (Mastercard, Visa, COD, Easypaisa, JazzCash) */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Mastercard */}
+          {/* Payment methods — uniform white chips, same height */}
+          <div className="flex flex-wrap items-center gap-2.5" aria-label="Accepted payment methods">
+            {/* Mastercard — official two-circle mark */}
             <span
               title="Mastercard"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#D0C4BD] rounded-[2px]"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
             >
-              <svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true">
-                <circle cx="9" cy="7.5" r="6" fill="#EB001B" />
-                <circle cx="15" cy="7.5" r="6" fill="#F79E1B" fillOpacity="0.88" />
+              <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true">
+                <circle cx="9.5" cy="8" r="6.5" fill="#EB001B" />
+                <circle cx="16.5" cy="8" r="6.5" fill="#F79E1B" fillOpacity="0.9" />
               </svg>
-              <span className="text-[10px] font-bold tracking-wide text-[#1C1C18]">Mastercard</span>
+              <span className="text-[11px] font-semibold tracking-wide text-[#1C1C18]">Mastercard</span>
             </span>
 
             {/* Visa */}
             <span
               title="Visa"
-              className="inline-flex items-center px-2.5 py-1 bg-white border border-[#D0C4BD] rounded-[2px]"
+              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
             >
-              <span className="text-[11px] font-extrabold italic tracking-wider text-[#1A1F71]">VISA</span>
+              <FaCcVisa className="h-[22px] w-auto text-[#1A1F71]" aria-hidden="true" />
             </span>
 
             {/* Cash on Delivery */}
-            <span className="inline-flex items-center px-2.5 py-1 bg-[#F7F3EC] border border-[#D0C4BD] rounded-[2px] text-[10px] font-bold tracking-wider uppercase text-[#1C1C18]">
-              COD
+            <span
+              title="Cash on Delivery"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            >
+              <Banknote className="h-4 w-4 text-[#1C1C18]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[11px] font-bold tracking-wider text-[#1C1C18]">COD</span>
             </span>
 
             {/* Easypaisa */}
-            <span className="inline-flex items-center px-2.5 py-1 bg-[#F7F3EC] border border-[#D0C4BD] rounded-[2px] text-[10px] font-bold tracking-wider uppercase text-[#0B7B3E]">
-              Easypaisa
+            <span
+              title="Easypaisa"
+              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            >
+              <span className="text-[12px] font-extrabold lowercase tracking-tight text-[#0B7B3E]">easypaisa</span>
             </span>
 
             {/* JazzCash */}
-            <span className="inline-flex items-center px-2.5 py-1 bg-[#F7F3EC] border border-[#D0C4BD] rounded-[2px] text-[10px] font-bold tracking-wider uppercase text-[#B91C1C]">
-              JazzCash
+            <span
+              title="JazzCash"
+              className="inline-flex h-9 items-center rounded-md border border-[#D0C4BD] bg-white px-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            >
+              <span className="text-[12px] font-extrabold tracking-tight text-[#ED1C24]">JazzCash</span>
             </span>
           </div>
 
@@ -108,18 +125,53 @@ export function Footer({
             <Link href="/policies/returns" className="hover:text-[#1C1C18]">Returns</Link>
           </div>
 
-          <div className="flex items-center gap-4 uppercase tracking-[1.2px] text-[11px] font-bold text-[#6C5C48]">
+          {/* Social — brand icon buttons */}
+          <div className="flex items-center gap-2.5">
             {instagramUrl ? (
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#1C1C18]">Instagram</a>
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="AURIVA on Instagram"
+                title="Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D0C4BD] bg-white text-[#1C1C18] transition-colors hover:border-[#16100C] hover:bg-[#16100C] hover:text-white"
+              >
+                <FaInstagram className="h-[17px] w-[17px]" />
+              </a>
             ) : null}
             {facebookUrl ? (
-              <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#1C1C18]">Facebook</a>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="AURIVA on Facebook"
+                title="Facebook"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D0C4BD] bg-white text-[#1C1C18] transition-colors hover:border-[#16100C] hover:bg-[#16100C] hover:text-white"
+              >
+                <FaFacebookF className="h-[17px] w-[17px]" />
+              </a>
             ) : null}
             {tiktokUrl ? (
-              <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#1C1C18]">TikTok</a>
+              <a
+                href={tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="AURIVA on TikTok"
+                title="TikTok"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D0C4BD] bg-white text-[#1C1C18] transition-colors hover:border-[#16100C] hover:bg-[#16100C] hover:text-white"
+              >
+                <FaTiktok className="h-[17px] w-[17px]" />
+              </a>
             ) : null}
-            <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#1C1C18]">
-              WhatsApp
+            <a
+              href={`https://wa.me/${whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with AURIVA on WhatsApp"
+              title="WhatsApp"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D0C4BD] bg-white text-[#1C1C18] transition-colors hover:border-[#16100C] hover:bg-[#16100C] hover:text-white"
+            >
+              <FaWhatsapp className="h-[18px] w-[18px]" />
             </a>
           </div>
         </div>
