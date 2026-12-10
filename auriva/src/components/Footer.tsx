@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import Link from "next/link";
 import { Truck, RotateCcw, Store } from "lucide-react";
 import {
@@ -22,15 +22,45 @@ export function Footer({
 }) {
   return (
     <footer className="bg-[#FDF9F2] text-[#1C1C18]">
-      {/* Main Footer — one compact row: brand + payments left, trust links right */}
+      {/* Main Footer — one compact row: brand + trust links left, payments right */}
       <div className="border-t border-[#D0C4BD] pt-8 pb-24 px-4 sm:px-6 lg:px-12">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-8 border-b border-[#D0C4BD]">
-          {/* Left: brand + payment methods */}
+          {/* Left: brand + trust links */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/" className="font-serif-luxury text-[28px] leading-[34px] tracking-widest text-[#1C1C18] uppercase">
               AURIVA
             </Link>
 
+            <Link href="/track-order" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <Truck className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Order Tracking
+              </span>
+            </Link>
+
+            <Link href="/policies/returns" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <RotateCcw className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Exchanges &amp; Returns
+              </span>
+            </Link>
+
+            <Link href="/about" className="group flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
+                <Store className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
+              </span>
+              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
+                Our Studio
+              </span>
+            </Link>
+          </div>
+
+          {/* Right: payment methods + copyright */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {/* Payment methods — logos only, transparent, straight on the footer */}
             <div className="flex flex-wrap items-center gap-4" aria-label="Accepted payment methods">
               {/* Visa */}
@@ -62,36 +92,6 @@ export function Footer({
                 <span className="text-[13px] font-extrabold lowercase tracking-tight text-[#009444]">paypak</span>
               </span>
             </div>
-          </div>
-
-          {/* Right: trust links + copyright */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/track-order" className="group flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
-                <Truck className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
-              </span>
-              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-                Order Tracking
-              </span>
-            </Link>
-
-            <Link href="/policies/returns" className="group flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
-                <RotateCcw className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
-              </span>
-              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-                Exchanges &amp; Returns
-              </span>
-            </Link>
-
-            <Link href="/about" className="group flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D0C4BD] bg-[#FDF9F2] transition-colors group-hover:border-[#16100C]">
-                <Store className="h-4 w-4 text-[#16100C]" strokeWidth={1.35} />
-              </span>
-              <span className="text-[10px] font-bold tracking-[1.5px] uppercase text-[#1C1C18] group-hover:text-[#6C5C48] transition-colors">
-                Our Studio
-              </span>
-            </Link>
 
             <p className="text-[11px] font-bold tracking-[1.4px] uppercase text-[#4D4540]">
               © 2026 AURIVA
