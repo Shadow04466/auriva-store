@@ -66,6 +66,11 @@ export const metadata: Metadata = {
   icons: {
     icon: "/images/cat-3piece.svg",
   },
+  verification: {
+    other: {
+      "p:domain_verify": "bd39f349f98ce4f217481f24f863ae89",
+    },
+  },
 };
 
 export const revalidate = 300;
