@@ -4,7 +4,19 @@ const nextConfig: NextConfig = {
   poweredByHeader: false, // Remove X-Powered-By: Next.js header
 
   images: {
-    unoptimized: true,
+    // Next.js image optimization ON (was unoptimized:true, which served
+    // full-size JPEGs). Local files are served as AVIF/WebP at the right
+    // size; data-URI / SVG product images bypass the optimizer via
+    // SmartImage and are rendered as plain <img>.
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 600],
+    minimumCacheTTL: 86400,
+  },
+
+  experimental: {
+    // Tree-shake lucide-react imports instead of bundling the whole icon set.
+    optimizePackageImports: ["lucide-react"],
   },
 
   async redirects() {
@@ -62,6 +74,17 @@ const nextConfig: NextConfig = {
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
+      },
+      {
+        // Static images are content-hashed by Next or versioned files:
+        // cache them for a year on the CDN / browser.
+        source: "/images/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
           },
         ],
       },

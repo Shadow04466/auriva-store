@@ -34,7 +34,9 @@ export default function AdminProductsPage() {
         const img = new Image();
         img.onerror = () => reject(new Error("Invalid image file"));
         img.onload = () => {
-          const maxW = 900;
+          // Future uploads: smaller + lighter, so new product photos do
+          // not re-create the data-URI bloat that slowed the homepage.
+          const maxW = 800;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
@@ -42,7 +44,7 @@ export default function AdminProductsPage() {
           const ctx = canvas.getContext("2d");
           if (!ctx) return reject(new Error("Canvas unavailable"));
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.82));
+          resolve(canvas.toDataURL("image/jpeg", 0.75));
         };
         img.src = String(reader.result);
       };

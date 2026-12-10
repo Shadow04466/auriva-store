@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Browse AURIVA's complete collection of Pakistani women's 2-piece and 3-piece lawn, cotton, and festive suits.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function ShopPage({
   searchParams,
@@ -16,7 +16,13 @@ export default async function ShopPage({
   searchParams: Promise<{ search?: string; category?: string }>;
 }) {
   const sp = await searchParams;
-  const products = await getProducts();
+  const allProducts = await getProducts();
+  // Shop grid only ever shows the first image per product; sending all 3
+  // data-URI images per product tripled the page payload.
+  const products = allProducts.map((p) => ({
+    ...p,
+    images: p.images.slice(0, 1),
+  }));
   return (
     <ShopCatalog
       initialProducts={products}

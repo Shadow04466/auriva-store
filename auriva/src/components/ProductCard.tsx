@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
+import { SmartImage } from "./SmartImage";
 
 export function ProductCard({
   product,
@@ -34,11 +35,13 @@ export function ProductCard({
     <div className="group flex flex-col">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F1E9DC] mb-3.5">
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
-          <img
+          <SmartImage
             src={product.images[0] || "/images/prod-mahoor-1.svg"}
             alt={`${product.name} - ${product.suit_type} Pakistani suit`}
+            width={600}
+            height={800}
+            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
             className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-            loading="lazy"
           />
         </Link>
 

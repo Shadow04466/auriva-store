@@ -6,6 +6,7 @@ import { Heart, Minus, Plus, ShoppingBag, ZoomIn } from "lucide-react";
 import type { Product, Review, StoreSettings } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { trackEvent } from "@/lib/track";
+import { SmartImage } from "./SmartImage";
 
 export function ProductDetailClient({
   product,
@@ -67,7 +68,13 @@ export function ProductDetailClient({
                 selectedImage === idx ? "border-[#302720]" : "border-[#D8C5A5]/50 opacity-70 hover:opacity-100"
               }`}
             >
-              <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover object-top" />
+              <SmartImage
+                src={img}
+                alt={`${product.name} view ${idx + 1}`}
+                width={160}
+                height={192}
+                className="w-full h-full object-cover object-top"
+              />
             </button>
           ))}
         </div>
@@ -76,9 +83,13 @@ export function ProductDetailClient({
           className="relative flex-1 aspect-[3/4] bg-[#F7F3EC] border border-[#D0C4BD] overflow-hidden cursor-zoom-in"
           onClick={() => setZoomed((z) => !z)}
         >
-          <img
+          <SmartImage
             src={product.images[selectedImage] || product.images[0]}
             alt={product.name}
+            width={900}
+            height={1200}
+            priority
+            sizes="(max-width: 1024px) 100vw, 58vw"
             className={`w-full h-full object-contain transition-transform duration-500 ${
               zoomed ? "scale-150" : "scale-100 hover:scale-105"
             }`}

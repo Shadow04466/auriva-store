@@ -30,7 +30,7 @@ const COLLECTION_META: Record<string, { title: string; subtitle: string }> = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -46,7 +46,12 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = COLLECTION_META[slug];
   if (!meta) notFound();
-  const products = await getProducts();
+  const allProducts = await getProducts();
+  // Shop grid only ever shows the first image per product.
+  const products = allProducts.map((p) => ({
+    ...p,
+    images: p.images.slice(0, 1),
+  }));
   return (
     <ShopCatalog
       initialProducts={products}

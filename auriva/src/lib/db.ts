@@ -59,28 +59,39 @@ async function ensureDb(): Promise<Client> {
   const db = getClient();
   if (!initPromise) {
     initPromise = (async () => {
-      // Fast-path: skip 20+ schema/seed queries on cold starts once DB is bootstrapped
-      let needsBootstrap = true;
-      try {
-        const check = await db.execute({
-          sql: "SELECT value FROM settings WHERE key = '_schema_version' LIMIT 1",
-          args: [],
-        });
-        if (check.rows[0]?.value === BOOTSTRAP_VERSION) {
-          needsBootstrap = false;
+      // Local SQLite only: wait up to 10s for a lock instead of failing
+      // instantly. `next build` prerenders pages in parallel workers that
+      // all bootstrap the same local DB file at once (SQLITE_BUSY).
+      // Turso (remote) ignores this PRAGMA, so failure here is harmless.
+      if (!process.env.TURSO_DATABASE_URL?.trim()) {
+        try {
+          await db.execute("PRAGMA busy_timeout = 10000");
+        } catch {
+          // ignore — remote DBs do not support this pragma
         }
-      } catch {
-        needsBootstrap = true;
       }
 
-      if (needsBootstrap) {
-        await initSchema(db);
-        await seedIfEmpty(db);
-        await db.execute({
-          sql: "INSERT INTO settings (key, value) VALUES ('_schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-          args: [BOOTSTRAP_VERSION],
-        });
+      // Retry bootstrap on SQLITE_BUSY: another build worker may be
+      // creating/seeding tables right now. Re-checking _schema_version
+      // on each attempt means a worker that arrives late skips bootstrap.
+      let lastError: unknown = null;
+      for (let attempt = 1; attempt <= 8; attempt++) {
+        try {
+          await bootstrapOnce(db);
+          return;
+        } catch (err) {
+          lastError = err;
+          const msg = String((err as Error)?.message || err);
+          const code = String((err as { code?: unknown })?.code || "");
+          const isBusy =
+            code.includes("BUSY") ||
+            msg.includes("SQLITE_BUSY") ||
+            msg.includes("database is locked");
+          if (!isBusy || attempt === 8) throw err;
+          await new Promise((r) => setTimeout(r, 200 * attempt));
+        }
       }
+      throw lastError;
     })().catch((err) => {
       initPromise = null;
       throw err;
@@ -88,6 +99,31 @@ async function ensureDb(): Promise<Client> {
   }
   await initPromise;
   return db;
+}
+
+async function bootstrapOnce(db: Client): Promise<void> {
+  // Fast-path: skip 20+ schema/seed queries on cold starts once DB is bootstrapped
+  let needsBootstrap = true;
+  try {
+    const check = await db.execute({
+      sql: "SELECT value FROM settings WHERE key = '_schema_version' LIMIT 1",
+      args: [],
+    });
+    if (check.rows[0]?.value === BOOTSTRAP_VERSION) {
+      needsBootstrap = false;
+    }
+  } catch {
+    needsBootstrap = true;
+  }
+
+  if (needsBootstrap) {
+    await initSchema(db);
+    await seedIfEmpty(db);
+    await db.execute({
+      sql: "INSERT INTO settings (key, value) VALUES ('_schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      args: [BOOTSTRAP_VERSION],
+    });
+  }
 }
 
 async function initSchema(db: Client) {

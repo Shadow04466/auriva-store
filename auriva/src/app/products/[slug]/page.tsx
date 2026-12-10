@@ -5,7 +5,7 @@ import { getProductBySlug, getProducts, getReviewsByProduct, getSettings } from 
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 import { ProductCard } from "@/components/ProductCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -31,7 +31,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ]);
   const related = allProducts
     .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+    .slice(0, 4)
+    // Related cards only show the first image.
+    .map((p) => ({ ...p, images: p.images.slice(0, 1) }));
 
   const productSchema = {
     "@context": "https://schema.org",

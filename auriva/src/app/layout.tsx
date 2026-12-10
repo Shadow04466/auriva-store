@@ -7,13 +7,15 @@ import { StorefrontShell } from "@/components/StorefrontShell";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  // Logo wordmark + heading fallback only ever render at weight 400.
+  weight: ["400"],
   variable: "--font-serif",
 });
 
 const sans = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  // Tagline + body fallback only ever render at weight 400.
+  weight: ["400"],
   variable: "--font-sans",
 });
 
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();

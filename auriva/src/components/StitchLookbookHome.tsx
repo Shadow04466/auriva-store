@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Product, StoreSettings } from "@/lib/types";
 import { useStore } from "@/components/StoreProvider";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { SmartImage } from "@/components/SmartImage";
 
 type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive" | "Sale";
 
@@ -62,15 +63,15 @@ export function StitchLookbookHome({
 
   return (
     <div className="bg-[#FDF9F2] text-[#1C1C18]">
-      {/* Full-Bleed Lookbook Hero */}
+      {/* Full-Bleed Lookbook Hero — LCP image: priority + fill */}
       <section className="relative w-full h-[540px] lg:h-[640px] overflow-hidden border-b border-[#D0C4BD] bg-[#2C2520]">
-        <img
+        <SmartImage
           src={STITCH_HERO_IMG}
-          onError={(e) => {
-            e.currentTarget.src = "/images/hero-editorial.svg";
-          }}
           alt="AURIVA Pakistani Unstitched Edit 2026"
-          className="w-full h-full object-cover object-center opacity-85"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-85"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#16100C] via-[#16100C]/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 py-8 lg:py-16 flex flex-col items-center text-center gap-4">
@@ -93,14 +94,13 @@ export function StitchLookbookHome({
       <section id="featured-duo" className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 py-8 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <article className="bg-[#F7F3EC] border border-[#D0C4BD] flex flex-col">
-            <Link href="/collections/premium" className="aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
-              <img
+            <Link href="/collections/premium" className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
+              <SmartImage
                 src={STITCH_FESTIVE_IMG}
-                onError={(e) => {
-                  e.currentTarget.src = "/images/cat-premium.svg";
-                }}
                 alt="Festive Chiffon Edit"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover hover:scale-105 transition-transform duration-700"
               />
             </Link>
             <div className="p-6 flex items-center justify-between gap-4">
@@ -122,14 +122,13 @@ export function StitchLookbookHome({
           </article>
 
           <article className="bg-[#F7F3EC] border border-[#D0C4BD] flex flex-col">
-            <Link href="/collections/lawn" className="aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
-              <img
+            <Link href="/collections/lawn" className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
+              <SmartImage
                 src={STITCH_LAWN_IMG}
-                onError={(e) => {
-                  e.currentTarget.src = "/images/cat-lawn.svg";
-                }}
                 alt="Swiss Lawn & Cambric"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover hover:scale-105 transition-transform duration-700"
               />
             </Link>
             <div className="p-6 flex items-center justify-between gap-4">
@@ -194,9 +193,12 @@ export function StitchLookbookHome({
                   href={`/products/${p.slug}`}
                   className="aspect-[3/4] bg-[#F7F3EC] relative overflow-hidden block"
                 >
-                  <img
+                  <SmartImage
                     src={p.images[0] || "/images/prod-mahoor-1.svg"}
                     alt={p.name}
+                    width={600}
+                    height={800}
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                   {p.stock <= 0 ? (

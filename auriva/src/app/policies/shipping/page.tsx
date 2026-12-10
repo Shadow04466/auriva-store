@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "AURIVA nationwide delivery timelines and shipping charges across Pakistan.",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function ShippingPolicyPage() {
   const settings = await getSettings();
