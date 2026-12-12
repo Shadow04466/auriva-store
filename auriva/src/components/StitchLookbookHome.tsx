@@ -6,6 +6,7 @@ import type { Product, StoreSettings } from "@/lib/types";
 import { useStore } from "@/components/StoreProvider";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SmartImage } from "@/components/SmartImage";
+import { trackMetaNavClick } from "@/lib/meta-pixel";
 
 type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive" | "Sale";
 
@@ -22,6 +23,9 @@ export function StitchLookbookHome({
 }) {
   const { addToCart } = useStore();
   const [activeTab, setActiveTab] = useState<TabFilter>("All");
+
+  const navClick = (label: string, destination: string) => () =>
+    trackMetaNavClick({ label, destination, source: "homepage" });
 
   const filteredProducts = useMemo(() => {
     let list = products;
@@ -83,6 +87,7 @@ export function StitchLookbookHome({
           </h1>
           <Link
             href="/shop"
+            onClick={navClick("Explore Season 2026", "/shop")}
             className="inline-flex items-center justify-center px-8 py-4 bg-[#2C2520] text-[#F5F1EA] hover:bg-[#16100C] border border-white/30 rounded-none transition-colors uppercase text-[13px] font-bold tracking-[1.2px] mt-1"
           >
             Explore Season 2026
@@ -94,7 +99,7 @@ export function StitchLookbookHome({
       <section id="featured-duo" className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 py-8 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <article className="bg-[#F7F3EC] border border-[#D0C4BD] flex flex-col">
-            <Link href="/collections/premium" className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
+            <Link href="/collections/premium" onClick={navClick("Festive Chiffon Edit", "/collections/premium")} className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
               <SmartImage
                 src={STITCH_FESTIVE_IMG}
                 alt="Festive Chiffon Edit"
@@ -114,6 +119,7 @@ export function StitchLookbookHome({
               </div>
               <Link
                 href="/collections/premium"
+                onClick={navClick("Festive Chiffon Edit", "/collections/premium")}
                 className="text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18] border-b border-[#16100C] pb-1 whitespace-nowrap hover:text-[#6C5C48]"
               >
                 View Collection
@@ -122,7 +128,7 @@ export function StitchLookbookHome({
           </article>
 
           <article className="bg-[#F7F3EC] border border-[#D0C4BD] flex flex-col">
-            <Link href="/collections/lawn" className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
+            <Link href="/collections/lawn" onClick={navClick("Swiss Lawn & Cambric", "/collections/lawn")} className="relative aspect-[4/3] overflow-hidden border-b border-[#D0C4BD] block">
               <SmartImage
                 src={STITCH_LAWN_IMG}
                 alt="Swiss Lawn & Cambric"
@@ -142,6 +148,7 @@ export function StitchLookbookHome({
               </div>
               <Link
                 href="/collections/lawn"
+                onClick={navClick("Swiss Lawn & Cambric", "/collections/lawn")}
                 className="text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18] border-b border-[#16100C] pb-1 whitespace-nowrap hover:text-[#6C5C48]"
               >
                 View Collection
@@ -249,6 +256,7 @@ export function StitchLookbookHome({
         <div className="mt-10 text-center">
           <Link
             href="/shop"
+            onClick={navClick("View All Collection", "/shop")}
             className="inline-block px-8 py-3.5 border border-[#16100C] text-[#1C1C18] hover:bg-[#2C2520] hover:text-[#F5F1EA] text-[13px] font-bold tracking-[1.2px] uppercase transition-colors"
           >
             View All Collection

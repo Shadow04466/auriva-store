@@ -1,12 +1,15 @@
 "use client";
 
-// Meta Pixel commerce events (ViewContent / AddToCart / InitiateCheckout /
-// Purchase). The base pixel + PageView live in src/app/layout.tsx.
+// Meta Pixel events: commerce (ViewContent / AddToCart / AddToWishlist /
+// InitiateCheckout / Purchase), SPA PageViews, and NavClick custom events
+// so navigation clicks are separable from Meta's automatic
+// SubscribedButtonClick. The base pixel + first PageView live in
+// src/app/layout.tsx.
 // Every helper no-ops safely if fbq is blocked or absent.
 // No customer PII is ever sent in event parameters.
 
 type FbqFn = ((
-  command: "track",
+  command: "track" | "trackCustom",
   eventName: string,
   params?: Record<string, unknown>
 ) => void) & {
@@ -34,7 +37,11 @@ export interface MetaContentItem {
 // appeared in Events Manager Test events, while post-load events did).
 // If fbevents never loads (blocked), flush into the stub after ~10s so
 // the events are at least queued exactly as before, never lost silently.
-const pendingEvents: { eventName: string; params: Record<string, unknown> }[] = [];
+const pendingEvents: {
+  command: "track" | "trackCustom";
+  eventName: string;
+  params: Record<string, unknown>;
+}[] = [];
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let flushAttempts = 0;
 
@@ -52,7 +59,7 @@ function flushPendingEvents(force = false) {
   while (pendingEvents.length) {
     const next = pendingEvents.shift()!;
     try {
-      window.fbq("track", next.eventName, next.params);
+      window.fbq(next.command, next.eventName, next.params);
     } catch {
       // Pixel blocked/absent — never break the storefront for analytics.
     }
@@ -64,9 +71,13 @@ function flushPendingEvents(force = false) {
   flushAttempts = 0;
 }
 
-function trackMetaEvent(eventName: string, params: Record<string, unknown>) {
+function trackMetaEvent(
+  eventName: string,
+  params: Record<string, unknown>,
+  command: "track" | "trackCustom" = "track"
+) {
   if (typeof window === "undefined") return;
-  pendingEvents.push({ eventName, params });
+  pendingEvents.push({ command, eventName, params });
   flushPendingEvents();
   if (pendingEvents.length && !flushTimer) {
     flushTimer = setInterval(() => {
@@ -185,4 +196,63 @@ export function trackMetaPurchase(order: {
     value: order.total_pkr,
     currency: "PKR",
   });
+}
+
+// SPA route changes: the base code fires PageView once on first load, so
+// client-side navigation (Shop -> suit -> checkout) needs its own PageView
+// per route or Meta cannot tell which pages were visited. The caller
+// (StorefrontShell) skips the initial route to avoid double-counting.
+export function trackMetaPageView(pathname: string) {
+  trackMetaEvent("PageView", { page_path: pathname });
+}
+
+// Navigation clicks (Shop / New Arrivals / Festive Edit / collections).
+// Without this, Meta's automatic SubscribedButtonClick lumps every button
+// and link click together with no label. NavClick carries the label and
+// destination so audiences can be grouped by section visited.
+export function trackMetaNavClick(nav: {
+  label: string;
+  destination: string;
+  source: string;
+}) {
+  trackMetaEvent(
+    "NavClick",
+    {
+      nav_item: nav.label,
+      content_name: nav.label,
+      content_category: "navigation",
+      destination: nav.destination,
+      source: nav.source,
+      page_path: typeof window !== "undefined" ? window.location.pathname : undefined,
+    },
+    "trackCustom"
+  );
+}
+
+// Favourite / wishlist adds get Meta's standard AddToWishlist event (with
+// product code + price) instead of only the automatic
+// SubscribedButtonClick, so wishlist savers can be grouped and retargeted
+// separately from buyers. Removals use a custom event so they never
+// inflate AddToWishlist.
+export function trackMetaWishlist(
+  product: {
+    id: number;
+    product_code: string;
+    name: string;
+    pricePkr: number;
+  },
+  added: boolean
+) {
+  const params = {
+    content_ids: [metaContentId(product.product_code, product.id)],
+    content_name: product.name,
+    content_type: "product",
+    value: product.pricePkr,
+    currency: "PKR",
+  };
+  if (added) {
+    trackMetaEvent("AddToWishlist", params);
+  } else {
+    trackMetaEvent("RemoveFromWishlist", params, "trackCustom");
+  }
 }

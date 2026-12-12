@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { AurivaWordmark } from "./Logo";
 import { useStore } from "./StoreProvider";
+import { trackMetaNavClick } from "@/lib/meta-pixel";
 
 export function Header({
   announcementText,
@@ -71,13 +72,30 @@ export function Header({
                   </button>
                 </div>
                 <nav className="mt-6 flex flex-col gap-4 text-xs tracking-[0.18em] uppercase text-[#302720]">
-                  <Link href="/shop" onClick={() => setMobileOpen(false)}>Shop All</Link>
-                  <Link href="/collections/new-arrivals" onClick={() => setMobileOpen(false)}>New Arrivals</Link>
-                  <Link href="/collections/best-sellers" onClick={() => setMobileOpen(false)}>Best Sellers</Link>
-                  <Link href="/collections/lawn" onClick={() => setMobileOpen(false)}>Lawn Collection</Link>
-                  <Link href="/collections/premium" onClick={() => setMobileOpen(false)}>Premium Collection</Link>
-                  <Link href="/collections/3-piece" onClick={() => setMobileOpen(false)}>3-Piece Suits</Link>
-                  <Link href="/collections/2-piece" onClick={() => setMobileOpen(false)}>2-Piece Suits</Link>
+                  {[
+                    { label: "Shop All", href: "/shop" },
+                    { label: "New Arrivals", href: "/collections/new-arrivals" },
+                    { label: "Best Sellers", href: "/collections/best-sellers" },
+                    { label: "Lawn Collection", href: "/collections/lawn" },
+                    { label: "Premium Collection", href: "/collections/premium" },
+                    { label: "3-Piece Suits", href: "/collections/3-piece" },
+                    { label: "2-Piece Suits", href: "/collections/2-piece" },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => {
+                        trackMetaNavClick({
+                          label: item.label,
+                          destination: item.href,
+                          source: "header_mobile",
+                        });
+                        setMobileOpen(false);
+                      }}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                   <hr className="border-[#D8C5A5]/40 my-1" />
                   <Link href="/track-order" onClick={() => setMobileOpen(false)}>Order Tracking</Link>
                   <Link href="/account" onClick={() => setMobileOpen(false)}>My Orders</Link>
@@ -105,15 +123,26 @@ export function Header({
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-20 grid grid-cols-3 items-center">
           {/* Left Nav (Desktop) */}
           <nav className="hidden lg:flex items-center gap-6 text-[13px] font-bold tracking-[1.2px] uppercase text-[#1C1C18]">
-            <Link href="/shop" className="hover:text-[#6C5C48] transition-colors">
-              Shop
-            </Link>
-            <Link href="/collections/new-arrivals" className="hover:text-[#6C5C48] transition-colors">
-              New Arrivals
-            </Link>
-            <Link href="/collections/premium" className="hover:text-[#6C5C48] transition-colors">
-              Festive Edit
-            </Link>
+            {[
+              { label: "Shop", href: "/shop" },
+              { label: "New Arrivals", href: "/collections/new-arrivals" },
+              { label: "Festive Edit", href: "/collections/premium" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="hover:text-[#6C5C48] transition-colors"
+                onClick={() =>
+                  trackMetaNavClick({
+                    label: item.label,
+                    destination: item.href,
+                    source: "header_desktop",
+                  })
+                }
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           {/* Mobile Menu Trigger */}

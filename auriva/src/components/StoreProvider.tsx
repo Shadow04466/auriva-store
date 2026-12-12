@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/track";
-import { trackMetaAddToCart } from "@/lib/meta-pixel";
+import { trackMetaAddToCart, trackMetaWishlist } from "@/lib/meta-pixel";
 
 export interface CartItem {
   product_id: number;
@@ -23,7 +23,10 @@ interface StoreContextValue {
   updateQty: (productId: number, qty: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
-  toggleWishlist: (productId: number) => void;
+  toggleWishlist: (
+    productId: number,
+    product?: { product_code: string; name: string; pricePkr: number }
+  ) => void;
   cartCount: number;
   cartSubtotal: number;
   toast: string | null;
@@ -133,12 +136,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => setCart([]);
 
-  const toggleWishlist = (productId: number) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      showToast(exists ? "Removed from Wishlist" : "Saved to Wishlist");
-      return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-    });
+  const toggleWishlist = (
+    productId: number,
+    product?: { product_code: string; name: string; pricePkr: number }
+  ) => {
+    // Decide add-vs-remove synchronously from current state; side effects
+    // (toast, pixel) must not run inside the state updater.
+    const exists = wishlist.includes(productId);
+    setWishlist((prev) =>
+      exists ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+    showToast(exists ? "Removed from Wishlist" : "Saved to Wishlist");
+    // Separate Meta event for favourites: AddToWishlist on save,
+    // RemoveFromWishlist on unsave — never the generic button-click event.
+    trackMetaWishlist(
+      {
+        id: productId,
+        product_code: product?.product_code ?? "",
+        name: product?.name ?? "",
+        pricePkr: product?.pricePkr ?? 0,
+      },
+      !exists
+    );
   };
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);

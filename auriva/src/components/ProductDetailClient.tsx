@@ -173,7 +173,11 @@ export function ProductDetailClient({
             type="button"
             aria-label="Save to wishlist"
             onClick={() => {
-              toggleWishlist(product.id);
+              toggleWishlist(product.id, {
+                product_code: product.product_code,
+                name: product.name,
+                pricePkr: displayPrice,
+              });
               if (!isWishlisted) {
                 trackEvent({
                   eventType: "wishlist",

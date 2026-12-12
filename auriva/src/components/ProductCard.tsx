@@ -62,7 +62,13 @@ export function ProductCard({
         <button
           type="button"
           aria-label="Toggle Wishlist"
-          onClick={() => toggleWishlist(product.id)}
+          onClick={() =>
+            toggleWishlist(product.id, {
+              product_code: product.product_code,
+              name: product.name,
+              pricePkr: displayPrice,
+            })
+          }
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F8F5EF]/90 flex items-center justify-center text-[#302720] hover:bg-[#302720] hover:text-[#F8F5EF] transition-colors"
         >
           <Heart className={`w-4 h-4 ${isWishlisted ? "fill-current text-[#8C9583]" : ""}`} strokeWidth={1.5} />
