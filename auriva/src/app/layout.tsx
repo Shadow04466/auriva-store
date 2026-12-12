@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import Script from "next/script";
 import { Baskervville, Cormorant_Garamond, Manrope, PT_Sans } from "next/font/google";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
@@ -34,6 +35,9 @@ const ptSans = PT_Sans({
 });
 
 const siteUrl = SITE_URL;
+
+// Meta Pixel (Events Manager dataset for AURIVA ads).
+const META_PIXEL_ID = "1424279786183019";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -126,6 +130,30 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${baskervville.variable} ${ptSans.variable}`}>
       <body className="min-h-screen flex flex-col">
+        {/* Meta Pixel Code */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');`}
+        </Script>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
+        {/* End Meta Pixel Code */}
         <JsonLd data={orgSchema} />
         <JsonLd data={websiteSchema} />
         <StoreProvider>
