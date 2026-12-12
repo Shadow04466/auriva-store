@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import type { Order, StoreSettings } from "@/lib/types";
+import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
 
 const CITIES = ["Faisalabad", "Lahore", "Islamabad", "Rawalpindi", "Karachi", "Other Cities"];
 
@@ -131,6 +132,15 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
+  const initiateCheckoutFired = useRef(false);
+
+  // Meta Pixel: InitiateCheckout once, when checkout first shows a non-empty
+  // cart (cart hydrates from localStorage after mount).
+  useEffect(() => {
+    if (initiateCheckoutFired.current || cart.length === 0) return;
+    initiateCheckoutFired.current = true;
+    trackMetaInitiateCheckout(cart);
+  }, [cart]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -232,6 +242,8 @@ export default function CheckoutPage() {
       if (!res.ok) {
         setError(data.error || "Unable to place order.");
       } else {
+        // Meta Pixel: Purchase once per order (deduped by order number).
+        trackMetaPurchase(data.order);
         setPlacedOrder(data.order);
         clearCart();
       }

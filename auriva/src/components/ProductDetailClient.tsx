@@ -6,6 +6,7 @@ import { Heart, Minus, Plus, ShoppingBag, ZoomIn } from "lucide-react";
 import type { Product, Review, StoreSettings } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { trackEvent } from "@/lib/track";
+import { trackMetaViewContent } from "@/lib/meta-pixel";
 import { SmartImage } from "./SmartImage";
 
 export function ProductDetailClient({
@@ -32,7 +33,14 @@ export function ProductDetailClient({
       productSlug: product.slug,
       productName: product.name,
     });
-  }, [product.slug, product.name]);
+    trackMetaViewContent({
+      id: product.id,
+      product_code: product.product_code,
+      name: product.name,
+      pricePkr: displayPrice,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.slug]);
 
   const handleAdd = () => {
     addToCart(

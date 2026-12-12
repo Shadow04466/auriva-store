@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/track";
+import { trackMetaAddToCart } from "@/lib/meta-pixel";
 
 export interface CartItem {
   product_id: number;
@@ -90,6 +91,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         eventType: "add_to_cart",
         productSlug: item.slug,
         productName: item.name,
+      });
+      trackMetaAddToCart({
+        product_id: item.product_id,
+        product_code: item.product_code,
+        name: item.name,
+        price_pkr: item.price_pkr,
+        quantity: qty,
       });
     }
   };
