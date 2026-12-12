@@ -28,16 +28,17 @@ export function ProductDetailClient({
   const displayPrice = product.discount_price_pkr ?? product.price_pkr;
 
   useEffect(() => {
-    trackEvent({
-      eventType: "product_view",
-      productSlug: product.slug,
-      productName: product.name,
-    });
+    // Meta first: internal analytics must never block the pixel event.
     trackMetaViewContent({
       id: product.id,
       product_code: product.product_code,
       name: product.name,
       pricePkr: displayPrice,
+    });
+    trackEvent({
+      eventType: "product_view",
+      productSlug: product.slug,
+      productName: product.name,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.slug]);

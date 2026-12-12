@@ -65,39 +65,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (item: Omit<CartItem, "quantity">, qty = 1) => {
-    let hitLimit = false;
+    // Decide the stock limit synchronously from current cart state — reading
+    // a flag set inside the setCart updater is unreliable (updaters may run
+    // after this function returns), which could skip or double-fire tracking.
+    const existing = cart.find((i) => i.product_id === item.product_id);
+    const limit = item.maxStock ?? existing?.maxStock;
+    const hitLimit =
+      limit !== undefined && (existing ? existing.quantity + qty > limit : qty > limit);
     setCart((prev) => {
-      const existing = prev.find((i) => i.product_id === item.product_id);
-      const limit = item.maxStock ?? existing?.maxStock;
-      if (existing) {
-        const nextQty = existing.quantity + qty;
-        if (limit !== undefined && nextQty > limit) {
-          hitLimit = true;
+      const prevExisting = prev.find((i) => i.product_id === item.product_id);
+      const prevLimit = item.maxStock ?? prevExisting?.maxStock;
+      if (prevExisting) {
+        const nextQty = prevExisting.quantity + qty;
+        if (prevLimit !== undefined && nextQty > prevLimit) {
           return prev.map((i) =>
-            i.product_id === item.product_id ? { ...i, quantity: limit, maxStock: limit } : i
+            i.product_id === item.product_id ? { ...i, quantity: prevLimit, maxStock: prevLimit } : i
           );
         }
         return prev.map((i) =>
-          i.product_id === item.product_id ? { ...i, quantity: nextQty, maxStock: limit ?? i.maxStock } : i
+          i.product_id === item.product_id ? { ...i, quantity: nextQty, maxStock: prevLimit ?? i.maxStock } : i
         );
       }
-      const clampedQty = limit !== undefined ? Math.min(qty, limit) : qty;
-      if (limit !== undefined && qty > limit) hitLimit = true;
+      const clampedQty = prevLimit !== undefined ? Math.min(qty, prevLimit) : qty;
       return [...prev, { ...item, quantity: clampedQty }];
     });
     showToast(hitLimit ? `Max available stock reached for ${item.name}` : `${item.name} added to your bag`);
     if (!hitLimit) {
-      trackEvent({
-        eventType: "add_to_cart",
-        productSlug: item.slug,
-        productName: item.name,
-      });
+      // Meta first: internal analytics must never block the pixel event.
       trackMetaAddToCart({
         product_id: item.product_id,
         product_code: item.product_code,
         name: item.name,
         price_pkr: item.price_pkr,
         quantity: qty,
+      });
+      trackEvent({
+        eventType: "add_to_cart",
+        productSlug: item.slug,
+        productName: item.name,
       });
     }
   };

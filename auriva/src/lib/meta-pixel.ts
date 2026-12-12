@@ -23,14 +23,45 @@ export interface MetaContentItem {
   item_price: number;
 }
 
+// Events fired before the pixel script defines fbq are queued and flushed
+// once it appears (retry for up to ~10s), instead of being silently dropped.
+const pendingEvents: { eventName: string; params: Record<string, unknown> }[] = [];
+let flushTimer: ReturnType<typeof setInterval> | null = null;
+let flushAttempts = 0;
+
+function flushPendingEvents() {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  while (pendingEvents.length) {
+    const next = pendingEvents.shift()!;
+    try {
+      window.fbq("track", next.eventName, next.params);
+    } catch {
+      // Pixel blocked/absent — never break the storefront for analytics.
+    }
+  }
+  if (flushTimer) {
+    clearInterval(flushTimer);
+    flushTimer = null;
+  }
+  flushAttempts = 0;
+}
+
 function trackMetaEvent(eventName: string, params: Record<string, unknown>) {
   if (typeof window === "undefined") return;
-  try {
-    if (typeof window.fbq === "function") {
-      window.fbq("track", eventName, params);
-    }
-  } catch {
-    // Pixel blocked/absent — never break the storefront for analytics.
+  pendingEvents.push({ eventName, params });
+  flushPendingEvents();
+  if (pendingEvents.length && !flushTimer) {
+    flushTimer = setInterval(() => {
+      flushAttempts += 1;
+      flushPendingEvents();
+      if (flushAttempts >= 40 && flushTimer) {
+        // fbq never appeared (blocked) — drop the queue quietly.
+        clearInterval(flushTimer);
+        flushTimer = null;
+        pendingEvents.length = 0;
+        flushAttempts = 0;
+      }
+    }, 250);
   }
 }
 
