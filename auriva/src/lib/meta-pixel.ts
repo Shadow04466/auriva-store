@@ -5,11 +5,14 @@
 // Every helper no-ops safely if fbq is blocked or absent.
 // No customer PII is ever sent in event parameters.
 
-type FbqFn = (
+type FbqFn = ((
   command: "track",
   eventName: string,
   params?: Record<string, unknown>
-) => void;
+) => void) & {
+  // Present only once fbevents.js has loaded and taken over from the stub.
+  callMethod?: unknown;
+};
 
 declare global {
   interface Window {
@@ -23,14 +26,29 @@ export interface MetaContentItem {
   item_price: number;
 }
 
-// Events fired before the pixel script defines fbq are queued and flushed
-// once it appears (retry for up to ~10s), instead of being silently dropped.
+// Events are held in our own queue until fbevents.js has actually loaded
+// (fbq.callMethod exists), not merely until the inline stub defines fbq.
+// Calls pushed into the stub queue before fbevents loads can be drained
+// without the session attribution Meta applies at load time (observed
+// 2026-12-12: ViewContent fired into the stub ~0.3s after init never
+// appeared in Events Manager Test events, while post-load events did).
+// If fbevents never loads (blocked), flush into the stub after ~10s so
+// the events are at least queued exactly as before, never lost silently.
 const pendingEvents: { eventName: string; params: Record<string, unknown> }[] = [];
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let flushAttempts = 0;
 
-function flushPendingEvents() {
+function pixelLive(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.fbq === "function" &&
+    typeof window.fbq.callMethod === "function"
+  );
+}
+
+function flushPendingEvents(force = false) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  if (!force && !pixelLive()) return;
   while (pendingEvents.length) {
     const next = pendingEvents.shift()!;
     try {
@@ -53,14 +71,19 @@ function trackMetaEvent(eventName: string, params: Record<string, unknown>) {
   if (pendingEvents.length && !flushTimer) {
     flushTimer = setInterval(() => {
       flushAttempts += 1;
-      flushPendingEvents();
-      if (flushAttempts >= 40 && flushTimer) {
-        // fbq never appeared (blocked) — drop the queue quietly.
-        clearInterval(flushTimer);
-        flushTimer = null;
+      if (flushAttempts >= 40) {
+        // fbevents never took over (blocked/slow) — hand the queue to the
+        // fbq stub as a last resort, or drop it if fbq is absent entirely.
+        flushPendingEvents(true);
+        if (flushTimer) {
+          clearInterval(flushTimer);
+          flushTimer = null;
+        }
         pendingEvents.length = 0;
         flushAttempts = 0;
+        return;
       }
+      flushPendingEvents();
     }, 250);
   }
 }

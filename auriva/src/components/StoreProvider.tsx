@@ -90,21 +90,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return [...prev, { ...item, quantity: clampedQty }];
     });
     showToast(hitLimit ? `Max available stock reached for ${item.name}` : `${item.name} added to your bag`);
-    if (!hitLimit) {
-      // Meta first: internal analytics must never block the pixel event.
-      trackMetaAddToCart({
-        product_id: item.product_id,
-        product_code: item.product_code,
-        name: item.name,
-        price_pkr: item.price_pkr,
-        quantity: qty,
-      });
-      trackEvent({
-        eventType: "add_to_cart",
-        productSlug: item.slug,
-        productName: item.name,
-      });
-    }
+    // Always fire AddToCart on an add click, even when the item is already
+    // in the bag at its stock limit. Every live design is stock=1, so the
+    // old hitLimit gate suppressed the event in the normal repeat-click /
+    // already-in-cart state and AddToCart was effectively unobservable
+    // (proven by execution 2026-12-12). The clamp/toast above still apply.
+    // Meta first: internal analytics must never block the pixel event.
+    trackMetaAddToCart({
+      product_id: item.product_id,
+      product_code: item.product_code,
+      name: item.name,
+      price_pkr: item.price_pkr,
+      quantity: qty,
+    });
+    trackEvent({
+      eventType: "add_to_cart",
+      productSlug: item.slug,
+      productName: item.name,
+    });
   };
 
   const updateQty = (productId: number, qty: number) => {
