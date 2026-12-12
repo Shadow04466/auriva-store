@@ -256,3 +256,36 @@ export function trackMetaWishlist(
     trackMetaEvent("RemoveFromWishlist", params, "trackCustom");
   }
 }
+
+// Removing a suit from the bag. Meta has no standard RemoveFromCart event,
+// so this is a custom event with the same parameters as AddToCart — it lets
+// cart-removers be grouped separately (e.g. retarget AddToCart minus
+// RemoveFromCart minus Purchase). Fired from the central removeFromCart in
+// StoreProvider, which also covers quantity-minus down to zero. It is NOT
+// fired by clearCart after a successful order.
+export function trackMetaRemoveFromCart(item: {
+  product_id: number;
+  product_code: string;
+  name: string;
+  price_pkr: number;
+  quantity: number;
+}) {
+  trackMetaEvent(
+    "RemoveFromCart",
+    {
+      content_ids: [metaContentId(item.product_code, item.product_id)],
+      content_name: item.name,
+      content_type: "product",
+      contents: [
+        {
+          id: metaContentId(item.product_code, item.product_id),
+          quantity: item.quantity,
+          item_price: item.price_pkr,
+        },
+      ],
+      value: item.price_pkr * item.quantity,
+      currency: "PKR",
+    },
+    "trackCustom"
+  );
+}

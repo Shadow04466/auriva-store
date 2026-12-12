@@ -2,7 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/track";
-import { trackMetaAddToCart, trackMetaWishlist } from "@/lib/meta-pixel";
+import {
+  trackMetaAddToCart,
+  trackMetaRemoveFromCart,
+  trackMetaWishlist,
+} from "@/lib/meta-pixel";
 
 export interface CartItem {
   product_id: number;
@@ -131,7 +135,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeFromCart = (productId: number) => {
+    // Capture the item before removal so the pixel event carries its code,
+    // name and value. Also covers quantity-minus down to zero, which
+    // routes through here via updateQty.
+    const item = cart.find((i) => i.product_id === productId);
     setCart((prev) => prev.filter((i) => i.product_id !== productId));
+    if (item) {
+      trackMetaRemoveFromCart({
+        product_id: item.product_id,
+        product_code: item.product_code,
+        name: item.name,
+        price_pkr: item.price_pkr,
+        quantity: item.quantity,
+      });
+    }
   };
 
   const clearCart = () => setCart([]);
