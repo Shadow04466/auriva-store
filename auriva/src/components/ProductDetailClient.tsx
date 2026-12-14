@@ -7,6 +7,7 @@ import type { Product, Review, StoreSettings } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { trackEvent } from "@/lib/track";
 import { trackMetaViewContent } from "@/lib/meta-pixel";
+import { trackGaViewItem } from "@/lib/ga";
 import { SmartImage } from "./SmartImage";
 
 export function ProductDetailClient({
@@ -30,6 +31,12 @@ export function ProductDetailClient({
   useEffect(() => {
     // Meta first: internal analytics must never block the pixel event.
     trackMetaViewContent({
+      id: product.id,
+      product_code: product.product_code,
+      name: product.name,
+      pricePkr: displayPrice,
+    });
+    trackGaViewItem({
       id: product.id,
       product_code: product.product_code,
       name: product.name,

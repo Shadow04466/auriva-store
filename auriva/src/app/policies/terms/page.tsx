@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -141,9 +142,9 @@ export default function TermsPage() {
           </a>
           <br />
           WhatsApp:{" "}
-          <a className="underline" href="https://wa.me/923060446659">
+          <WhatsAppLink className="underline" href="https://wa.me/923060446659" source="terms">
             +92 306 0446659
-          </a>
+          </WhatsAppLink>
         </p>
       </Section>
     </div>

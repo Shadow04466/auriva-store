@@ -6,17 +6,31 @@ import { Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { SmartImage } from "./SmartImage";
+import { trackGaSelectItem } from "@/lib/ga";
 
 export function ProductCard({
   product,
   preferBadge = "new",
+  listName,
 }: {
   product: Product;
   preferBadge?: "best" | "new";
+  listName?: string;
 }) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
   const isWishlisted = wishlist.includes(product.id);
   const displayPrice = product.discount_price_pkr ?? product.price_pkr;
+
+  const handleSelect = () =>
+    trackGaSelectItem(
+      {
+        id: product.id,
+        product_code: product.product_code,
+        name: product.name,
+        pricePkr: displayPrice,
+      },
+      listName
+    );
 
   const badge =
     preferBadge === "best"
@@ -34,7 +48,7 @@ export function ProductCard({
   return (
     <div className="group flex flex-col">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#F1E9DC] mb-3.5">
-        <Link href={`/products/${product.slug}`} className="block w-full h-full">
+        <Link href={`/products/${product.slug}`} onClick={handleSelect} className="block w-full h-full">
           <SmartImage
             src={product.images[0] || "/images/prod-mahoor-1.svg"}
             alt={`${product.name} - ${product.suit_type} Pakistani suit`}
@@ -102,6 +116,7 @@ export function ProductCard({
         </p>
         <Link
           href={`/products/${product.slug}`}
+          onClick={handleSelect}
           className="font-serif-luxury text-lg text-[#302720] hover:text-[#A39482] transition-colors leading-snug"
         >
           {product.name}

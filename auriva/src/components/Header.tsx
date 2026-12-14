@@ -8,6 +8,7 @@ import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { AurivaWordmark } from "./Logo";
 import { useStore } from "./StoreProvider";
 import { trackMetaNavClick } from "@/lib/meta-pixel";
+import { trackGaNavClick } from "@/lib/ga";
 
 export function Header({
   announcementText,
@@ -90,6 +91,11 @@ export function Header({
                           destination: item.href,
                           source: "header_mobile",
                         });
+                        trackGaNavClick({
+                          label: item.label,
+                          destination: item.href,
+                          source: "header_mobile",
+                        });
                         setMobileOpen(false);
                       }}
                     >
@@ -132,13 +138,18 @@ export function Header({
                 key={item.href}
                 href={item.href}
                 className="hover:text-[#6C5C48] transition-colors"
-                onClick={() =>
+                onClick={() => {
                   trackMetaNavClick({
                     label: item.label,
                     destination: item.href,
                     source: "header_desktop",
-                  })
-                }
+                  });
+                  trackGaNavClick({
+                    label: item.label,
+                    destination: item.href,
+                    source: "header_desktop",
+                  });
+                }}
               >
                 {item.label}
               </Link>

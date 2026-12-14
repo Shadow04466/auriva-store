@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import type { Order, StoreSettings } from "@/lib/types";
 import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
+import { trackGaBeginCheckout, trackGaPurchase } from "@/lib/ga";
 
 const CITIES = ["Faisalabad", "Lahore", "Islamabad", "Rawalpindi", "Karachi", "Other Cities"];
 
@@ -140,6 +141,7 @@ export default function CheckoutPage() {
     if (initiateCheckoutFired.current || cart.length === 0) return;
     initiateCheckoutFired.current = true;
     trackMetaInitiateCheckout(cart);
+    trackGaBeginCheckout(cart);
   }, [cart]);
 
   useEffect(() => {
@@ -244,6 +246,7 @@ export default function CheckoutPage() {
       } else {
         // Meta Pixel: Purchase once per order (deduped by order number).
         trackMetaPurchase(data.order);
+        trackGaPurchase(data.order);
         setPlacedOrder(data.order);
         clearCart();
       }

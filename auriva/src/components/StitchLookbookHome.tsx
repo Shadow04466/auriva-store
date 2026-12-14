@@ -7,6 +7,7 @@ import { useStore } from "@/components/StoreProvider";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SmartImage } from "@/components/SmartImage";
 import { trackMetaNavClick } from "@/lib/meta-pixel";
+import { trackGaNavClick } from "@/lib/ga";
 
 type TabFilter = "All" | "3-Piece" | "2-Piece" | "Festive" | "Sale";
 
@@ -24,8 +25,10 @@ export function StitchLookbookHome({
   const { addToCart } = useStore();
   const [activeTab, setActiveTab] = useState<TabFilter>("All");
 
-  const navClick = (label: string, destination: string) => () =>
+  const navClick = (label: string, destination: string) => () => {
     trackMetaNavClick({ label, destination, source: "homepage" });
+    trackGaNavClick({ label, destination, source: "homepage" });
+  };
 
   const filteredProducts = useMemo(() => {
     let list = products;

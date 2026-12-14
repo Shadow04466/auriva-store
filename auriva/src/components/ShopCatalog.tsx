@@ -1,8 +1,9 @@
 ﻿"use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
+import { trackGaSearch, trackGaViewItemList } from "@/lib/ga";
 
 export function ShopCatalog({
   initialProducts,
@@ -22,6 +23,38 @@ export function ShopCatalog({
   const [suitType, setSuitType] = useState("all");
   const [maxPrice, setMaxPrice] = useState(10000);
   const [sort, setSort] = useState("newest");
+
+  // GA4 view_item_list once per listing page view (shop / collection).
+  const viewItemListFired = useRef(false);
+  useEffect(() => {
+    if (viewItemListFired.current) return;
+    viewItemListFired.current = true;
+    trackGaViewItemList(
+      title,
+      initialProducts.map((p) => ({
+        id: p.id,
+        product_code: p.product_code,
+        name: p.name,
+        pricePkr: p.discount_price_pkr ?? p.price_pkr,
+      }))
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // GA4 search for terms typed into the in-page filter, debounced.
+  // Terms arriving via ?search= are already captured by Enhanced
+  // measurement site search, so skip the initial value to avoid doubles.
+  const searchTouched = useRef(false);
+  useEffect(() => {
+    if (!searchTouched.current) {
+      searchTouched.current = true;
+      return;
+    }
+    const term = search.trim();
+    if (!term) return;
+    const timer = setTimeout(() => trackGaSearch(term), 800);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const filtered = useMemo(() => {
     let list = [...initialProducts];
@@ -126,7 +159,7 @@ export function ShopCatalog({
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
           {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} preferBadge={category === "best-sellers" ? "best" : "new"} />
+            <ProductCard key={p.id} product={p} preferBadge={category === "best-sellers" ? "best" : "new"} listName={title} />
           ))}
         </div>
       )}

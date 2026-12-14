@@ -1,9 +1,10 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
+import { trackGaViewCart } from "@/lib/ga";
 
 export default function CartPage() {
   const { cart, updateQty, removeFromCart, cartSubtotal } = useStore();
@@ -12,6 +13,15 @@ export default function CartPage() {
   const [discount, setDiscount] = useState(0);
   const [defaultShipping, setDefaultShipping] = useState(250);
   const [freeThreshold, setFreeThreshold] = useState(6000);
+  const viewCartFired = useRef(false);
+
+  // GA4 view_cart once, when the bag first shows items (cart hydrates
+  // from localStorage after mount).
+  useEffect(() => {
+    if (viewCartFired.current || cart.length === 0) return;
+    viewCartFired.current = true;
+    trackGaViewCart(cart);
+  }, [cart]);
 
   useEffect(() => {
     fetch("/api/settings")

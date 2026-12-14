@@ -8,6 +8,7 @@ import {
   FaTiktok,
   FaWhatsapp,
 } from "react-icons/fa";
+import { WhatsAppLink } from "./WhatsAppLink";
 
 export function Footer({
   whatsappNumber,
@@ -148,16 +149,15 @@ export function Footer({
                 <FaTiktok className="h-[17px] w-[17px]" />
               </a>
             ) : null}
-            <a
+            <WhatsAppLink
               href={`https://wa.me/${whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat with AURIVA on WhatsApp"
+              source="footer"
+              ariaLabel="Chat with AURIVA on WhatsApp"
               title="WhatsApp"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D0C4BD] bg-white text-[#1C1C18] transition-colors hover:border-[#16100C] hover:bg-[#16100C] hover:text-white"
             >
               <FaWhatsapp className="h-[18px] w-[18px]" />
-            </a>
+            </WhatsAppLink>
           </div>
         </div>
       </div>

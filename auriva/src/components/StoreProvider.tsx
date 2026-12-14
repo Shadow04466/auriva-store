@@ -7,6 +7,11 @@ import {
   trackMetaRemoveFromCart,
   trackMetaWishlist,
 } from "@/lib/meta-pixel";
+import {
+  trackGaAddToCart,
+  trackGaRemoveFromCart,
+  trackGaWishlist,
+} from "@/lib/ga";
 
 export interface CartItem {
   product_id: number;
@@ -110,6 +115,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       price_pkr: item.price_pkr,
       quantity: qty,
     });
+    trackGaAddToCart({
+      product_id: item.product_id,
+      product_code: item.product_code,
+      name: item.name,
+      price_pkr: item.price_pkr,
+      quantity: qty,
+    });
     trackEvent({
       eventType: "add_to_cart",
       productSlug: item.slug,
@@ -148,6 +160,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         price_pkr: item.price_pkr,
         quantity: item.quantity,
       });
+      trackGaRemoveFromCart({
+        product_id: item.product_id,
+        product_code: item.product_code,
+        name: item.name,
+        price_pkr: item.price_pkr,
+        quantity: item.quantity,
+      });
     }
   };
 
@@ -167,6 +186,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     // Separate Meta event for favourites: AddToWishlist on save,
     // RemoveFromWishlist on unsave — never the generic button-click event.
     trackMetaWishlist(
+      {
+        id: productId,
+        product_code: product?.product_code ?? "",
+        name: product?.name ?? "",
+        pricePkr: product?.pricePkr ?? 0,
+      },
+      !exists
+    );
+    trackGaWishlist(
       {
         id: productId,
         product_code: product?.product_code ?? "",

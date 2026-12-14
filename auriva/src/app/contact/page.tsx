@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { trackGaWhatsAppClick } from "@/lib/ga";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -48,7 +49,7 @@ export default function ContactPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-xs">
         <div className="bg-[#F8F5EF] border border-[#D8C5A5]/60 p-4">
           <p className="uppercase tracking-[0.16em] text-[#A39482] mb-1">WhatsApp</p>
-          <a href="https://wa.me/923060446659" target="_blank" rel="noopener noreferrer" className="text-[#302720] font-medium hover:underline">
+          <a href="https://wa.me/923060446659" target="_blank" rel="noopener noreferrer" onClick={() => trackGaWhatsAppClick("contact_page", "https://wa.me/923060446659")} className="text-[#302720] font-medium hover:underline">
             +92 306 0446659
           </a>
         </div>
