@@ -39,6 +39,9 @@ const siteUrl = SITE_URL;
 // Meta Pixel (Events Manager dataset for AURIVA ads).
 const META_PIXEL_ID = "1424279786183019";
 
+// Google Analytics 4 (property "auriva.store", PKR, Pakistan time).
+const GA_MEASUREMENT_ID = "G-PF7SENMZQY";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -154,6 +157,19 @@ fbq('track', 'PageView');`}
           />
         </noscript>
         {/* End Meta Pixel Code */}
+        {/* Google Analytics 4 (gtag.js). Enhanced measurement tracks SPA
+            history changes, so no manual pageview code is needed. */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`}
+        </Script>
+        {/* End Google Analytics 4 */}
         <JsonLd data={orgSchema} />
         <JsonLd data={websiteSchema} />
         <StoreProvider>
