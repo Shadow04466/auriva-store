@@ -6,5 +6,9 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /account
 Disallow: /wishlist
+Disallow: /search
+Disallow: /password
+Disallow: /en/
+Disallow: /*.woff2$
 
 Sitemap: https://auriva.store/sitemap.xml
