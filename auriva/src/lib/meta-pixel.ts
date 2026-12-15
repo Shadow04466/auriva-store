@@ -8,14 +8,11 @@
 // Every helper no-ops safely if fbq is blocked or absent.
 // No customer PII is ever sent in event parameters.
 
-type FbqFn = ((
+type FbqFn = (
   command: "track" | "trackCustom",
   eventName: string,
   params?: Record<string, unknown>
-) => void) & {
-  // Present only once fbevents.js has loaded and taken over from the stub.
-  callMethod?: unknown;
-};
+) => void;
 
 declare global {
   interface Window {
@@ -29,73 +26,29 @@ export interface MetaContentItem {
   item_price: number;
 }
 
-// Events are held in our own queue until fbevents.js has actually loaded
-// (fbq.callMethod exists), not merely until the inline stub defines fbq.
-// Calls pushed into the stub queue before fbevents loads can be drained
-// without the session attribution Meta applies at load time (observed
-// 2026-12-12: ViewContent fired into the stub ~0.3s after init never
-// appeared in Events Manager Test events, while post-load events did).
-// If fbevents never loads (blocked), flush into the stub after ~10s so
-// the events are at least queued exactly as before, never lost silently.
-const pendingEvents: {
-  command: "track" | "trackCustom";
-  eventName: string;
-  params: Record<string, unknown>;
-}[] = [];
-let flushTimer: ReturnType<typeof setInterval> | null = null;
-let flushAttempts = 0;
-
-function pixelLive(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.fbq === "function" &&
-    typeof window.fbq.callMethod === "function"
-  );
-}
-
-function flushPendingEvents(force = false) {
-  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
-  if (!force && !pixelLive()) return;
-  while (pendingEvents.length) {
-    const next = pendingEvents.shift()!;
-    try {
-      window.fbq(next.command, next.eventName, next.params);
-    } catch {
-      // Pixel blocked/absent — never break the storefront for analytics.
-    }
-  }
-  if (flushTimer) {
-    clearInterval(flushTimer);
-    flushTimer = null;
-  }
-  flushAttempts = 0;
-}
-
+// Events go straight to fbq. The inline stub in layout.tsx queues calls
+// natively until fbevents.js loads, preserving order after init — that is
+// Meta's designed path, so no home-grown queue is needed.
+//
+// Do NOT gate on fbq.callMethod: the current fbevents.js replaces
+// window.fbq with its own function and never exposes callMethod on it, so
+// a callMethod check stays false forever. A previous version held events
+// in its own queue until callMethod appeared, with a 10s fallback flush;
+// mount-time ViewContent was lost whenever the visitor left or reloaded
+// within those 10s, while click events (AddToCart etc.) survived because
+// SPA navigation kept the timer alive. Result: ViewContent = 0 in Events
+// Manager for a week while every other event arrived, and the catalog
+// match rate stayed at 0% (diagnosed 2026-12-15).
 function trackMetaEvent(
   eventName: string,
   params: Record<string, unknown>,
   command: "track" | "trackCustom" = "track"
 ) {
-  if (typeof window === "undefined") return;
-  pendingEvents.push({ command, eventName, params });
-  flushPendingEvents();
-  if (pendingEvents.length && !flushTimer) {
-    flushTimer = setInterval(() => {
-      flushAttempts += 1;
-      if (flushAttempts >= 40) {
-        // fbevents never took over (blocked/slow) — hand the queue to the
-        // fbq stub as a last resort, or drop it if fbq is absent entirely.
-        flushPendingEvents(true);
-        if (flushTimer) {
-          clearInterval(flushTimer);
-          flushTimer = null;
-        }
-        pendingEvents.length = 0;
-        flushAttempts = 0;
-        return;
-      }
-      flushPendingEvents();
-    }, 250);
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  try {
+    window.fbq(command, eventName, params);
+  } catch {
+    // Pixel blocked/absent — never break the storefront for analytics.
   }
 }
 
@@ -116,6 +69,13 @@ export function trackMetaViewContent(product: {
     content_ids: [metaContentId(product.product_code, product.id)],
     content_name: product.name,
     content_type: "product",
+    contents: [
+      {
+        id: metaContentId(product.product_code, product.id),
+        quantity: 1,
+        item_price: product.pricePkr,
+      },
+    ],
     value: product.pricePkr,
     currency: "PKR",
   });
