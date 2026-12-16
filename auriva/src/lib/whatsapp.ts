@@ -158,6 +158,51 @@ export function buildCodConfirmationPayload(order: {
   };
 }
 
+export function buildAdminNewOrderPayload(order: {
+  order_number: string;
+  customer_name: string;
+  phone: string;
+  city: string;
+  total_pkr: number;
+  payment_method?: string;
+  items?: { product_name: string; product_code: string; quantity: number; price_pkr: number }[];
+}) {
+  const adminNumber = normalizePkPhone(
+    process.env.ADMIN_WHATSAPP_NUMBER || "923060446659"
+  );
+  const itemLines = (order.items || []).map(
+    (i) => `• ${i.product_name} (${i.product_code}) x${i.quantity} — PKR ${(i.price_pkr * i.quantity).toLocaleString()}`
+  );
+  const body = [
+    "🛎️ *AURIVA — Naya Order!*",
+    "",
+    `Order: *${order.order_number}*`,
+    `Customer: ${order.customer_name}`,
+    `Phone: ${order.phone}`,
+    `City: ${order.city}`,
+    ...(itemLines.length ? ["", ...itemLines] : []),
+    "",
+    `Total: *PKR ${order.total_pkr.toLocaleString()}*${order.payment_method ? ` (${order.payment_method})` : ""}`,
+    "",
+    "Admin panel: https://auriva.store/admin/orders",
+  ].join("\n");
+  return {
+    messaging_product: "whatsapp",
+    to: adminNumber,
+    type: "text",
+    text: { body },
+  };
+}
+
+export async function notifyAdminNewOrder(order: Parameters<typeof buildAdminNewOrderPayload>[0]) {
+  try {
+    return await sendWhatsAppPayload(buildAdminNewOrderPayload(order));
+  } catch (e) {
+    console.error("Admin WhatsApp notify failed:", e);
+    return null;
+  }
+}
+
 function buildLanguagePrompt(): WhatsAppReply {
   return {
     type: "buttons",

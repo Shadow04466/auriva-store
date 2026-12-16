@@ -1,10 +1,11 @@
 "use client";
 
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   ChevronRight,
   Layers,
   LayoutDashboard,
@@ -33,6 +34,44 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+  const prevPendingRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await fetch("/api/admin/notifications", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          pendingCount: number;
+          latest: { order_number: string; customer_name: string; city: string; total_pkr: number }[];
+        };
+        if (cancelled) return;
+        const prev = prevPendingRef.current;
+        prevPendingRef.current = data.pendingCount;
+        setPendingCount(data.pendingCount);
+        if (prev !== null && data.pendingCount > prev) {
+          const newest = data.latest[0];
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            new Notification("AURIVA — Naya Order! 🛎️", {
+              body: newest
+                ? `${newest.order_number} • ${newest.customer_name} (${newest.city}) • PKR ${Number(newest.total_pkr).toLocaleString()}`
+                : `${data.pendingCount} pending orders`,
+            });
+          }
+        }
+      } catch {
+        // Notification polling must never break the admin panel.
+      }
+    };
+    check();
+    const id = setInterval(check, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [pathname]);
 
   const handleLogout = async () => {
     await fetch("/api/admin/login", {
@@ -63,6 +102,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           >
             <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             {label}
+            {href === "/admin/orders" && pendingCount > 0 && (
+              <span className="ml-auto bg-red-600 text-white text-[10px] font-bold leading-none px-1.5 py-1 rounded-full">
+                {pendingCount}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
@@ -117,13 +161,32 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               {pathname.split("/").pop() || "dashboard"}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-xs text-[#A39482] hover:text-[#302720] flex items-center gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" /> Sign Out
-          </button>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin/orders"
+              className="relative text-[#302720] hover:text-black"
+              title={pendingCount > 0 ? `${pendingCount} pending orders` : "No pending orders"}
+              onClick={() => {
+                if (typeof Notification !== "undefined" && Notification.permission === "default") {
+                  Notification.requestPermission().catch(() => {});
+                }
+              }}
+            >
+              <Bell className="w-5 h-5" strokeWidth={1.5} />
+              {pendingCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 bg-red-600 text-white text-[10px] font-bold leading-none px-1.5 py-0.5 rounded-full">
+                  {pendingCount}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-xs text-[#A39482] hover:text-[#302720] flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Sign Out
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto p-5 sm:p-7">{children}</main>

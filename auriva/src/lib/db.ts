@@ -1126,6 +1126,29 @@ export async function getOrders(): Promise<Order[]> {
   }));
 }
 
+export async function getPendingOrderAlerts(): Promise<{
+  pendingCount: number;
+  latest: { order_number: string; customer_name: string; city: string; total_pkr: number; created_at: string }[];
+}> {
+  const db = await ensureDb();
+  const countRes = await db.execute(
+    "SELECT COUNT(*) as c FROM orders WHERE status = 'Pending'"
+  );
+  const latestRes = await db.execute(
+    "SELECT order_number, customer_name, city, total_pkr, created_at FROM orders WHERE status = 'Pending' ORDER BY id DESC LIMIT 5"
+  );
+  return {
+    pendingCount: Number((countRes.rows[0] as Record<string, unknown>)?.c || 0),
+    latest: latestRes.rows as unknown as {
+      order_number: string;
+      customer_name: string;
+      city: string;
+      total_pkr: number;
+      created_at: string;
+    }[],
+  };
+}
+
 export async function getOrderByNumber(orderNumber: string): Promise<Order | null> {
   const db = await ensureDb();
   const res = await db.execute({
@@ -1213,7 +1236,8 @@ export async function getAdminAnalytics() {
   const db = await ensureDb();
   const statsRes = await db.execute(`
     SELECT
-      COUNT(*) as totalOrders,
+      COALESCE(SUM(CASE WHEN status != 'Cancelled' THEN 1 ELSE 0 END), 0) as totalOrders,
+      COALESCE(SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END), 0) as cancelledOrders,
       COALESCE(SUM(CASE WHEN status NOT IN ('Cancelled', 'Returned') THEN total_pkr ELSE 0 END), 0) as totalRevenue,
       COALESCE(SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END), 0) as pendingOrders,
       COALESCE(SUM(CASE WHEN status = 'Processing' THEN 1 ELSE 0 END), 0) as processingOrders
@@ -1293,6 +1317,7 @@ export async function getAdminAnalytics() {
 
   return {
     totalOrders: Number(stats.totalOrders || 0),
+    cancelledOrders: Number(stats.cancelledOrders || 0),
     totalRevenue: Number(stats.totalRevenue || 0),
     pendingOrders: Number(stats.pendingOrders || 0),
     processingOrders: Number(stats.processingOrders || 0),

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder, getOrderByNumber, getOrders } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { buildCodConfirmationPayload, sendWhatsAppPayload } from "@/lib/whatsapp";
+import { buildCodConfirmationPayload, notifyAdminNewOrder, sendWhatsAppPayload } from "@/lib/whatsapp";
 
 function isValidPkPhone(phone: string): boolean {
   const digits = String(phone || "").replace(/\D/g, "");
@@ -60,6 +60,10 @@ export async function POST(req: NextRequest) {
     const order = await createOrder(body);
     await sendWhatsAppPayload(buildCodConfirmationPayload(order)).catch((e) =>
       console.error("WhatsApp COD notify failed:", e)
+    );
+    // Admin alert — fire-and-forget, must never fail the order.
+    void notifyAdminNewOrder(order).catch((e) =>
+      console.error("Admin order notify failed:", e)
     );
     return NextResponse.json({ order }, { status: 201 });
   } catch (err) {

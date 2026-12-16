@@ -28,7 +28,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Total Orders" value={analytics.totalOrders} />
+        <StatCard label="Total Orders" value={analytics.totalOrders} sub={`Excluding cancelled (${analytics.cancelledOrders} cancelled)`} />
         <StatCard label="Total Revenue" value={`PKR ${analytics.totalRevenue.toLocaleString()}`} sub="Excluding cancelled & returned" />
         <StatCard label="Pending Orders" value={analytics.pendingOrders} sub="Awaiting confirmation" />
         <StatCard label="Processing" value={analytics.processingOrders} sub="Quality check & packing" />
