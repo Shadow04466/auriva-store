@@ -25,6 +25,7 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("all");
   const [updating, setUpdating] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<number | "all" | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
 
   const loadOrders = useCallback(async () => {
@@ -48,6 +49,35 @@ export default function AdminOrdersPage() {
     setUpdating(null);
   };
 
+  // Delete is offered ONLY for cancelled orders; the server enforces this too.
+  const deleteOrder = async (o: Order) => {
+    if (!confirm(`Delete order ${o.order_number}? Yeh cancelled order hamesha ke liye delete ho jayega aur wapas nahi aayega.`)) return;
+    setDeleting(o.id);
+    const res = await fetch(`/api/orders/${o.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Order delete nahi ho saka.");
+    }
+    if (expanded === o.id) setExpanded(null);
+    await loadOrders();
+    setDeleting(null);
+  };
+
+  const cancelledCount = orders.filter((o) => o.status === "Cancelled").length;
+
+  const deleteAllCancelled = async () => {
+    if (!confirm(`Delete all ${cancelledCount} cancelled orders? Yeh sab hamesha ke liye delete ho jayenge aur wapas nahi aayenge.`)) return;
+    setDeleting("all");
+    const res = await fetch("/api/orders?scope=cancelled", { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Cancelled orders delete nahi ho sakay.");
+    }
+    setExpanded(null);
+    await loadOrders();
+    setDeleting(null);
+  };
+
   const filtered = filterStatus === "all" ? orders : orders.filter((o) => o.status === filterStatus);
 
   return (
@@ -57,14 +87,26 @@ export default function AdminOrdersPage() {
           <p className="text-[11px] tracking-[0.2em] uppercase text-[#A39482] mb-1">Manage</p>
           <h1 className="font-serif-luxury text-3xl text-[#302720]">Orders</h1>
         </div>
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-xs"
-        >
-          <option value="all">All Statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+        <div className="flex items-center gap-2">
+          {cancelledCount > 0 && (
+            <button
+              type="button"
+              onClick={deleteAllCancelled}
+              disabled={deleting !== null}
+              className="border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 hover:bg-red-100 disabled:opacity-50"
+            >
+              {deleting === "all" ? "Deleting..." : `Delete all cancelled (${cancelledCount})`}
+            </button>
+          )}
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="border border-[#D8C5A5] bg-[#F8F5EF] px-3 py-2 text-xs"
+          >
+            <option value="all">All Statuses</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
       </div>
 
       {loading ? (
@@ -123,6 +165,16 @@ export default function AdminOrdersPage() {
                         >
                           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
+                        {o.status === "Cancelled" && (
+                          <button
+                            type="button"
+                            onClick={() => deleteOrder(o)}
+                            disabled={deleting !== null}
+                            className="ml-2 border border-red-300 bg-red-50 px-2 py-1 text-[11px] text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            {deleting === o.id ? "Deleting..." : "Delete"}
+                          </button>
+                        )}
                       </td>
                     </tr>
                     {expanded === o.id && o.items && (

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createOrder, getOrderByNumber, getOrders } from "@/lib/db";
+import { createOrder, deleteAllCancelledOrders, getOrderByNumber, getOrders } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { buildCodConfirmationPayload, notifyAdminNewOrder, sendWhatsAppPayload } from "@/lib/whatsapp";
 
@@ -69,4 +69,20 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 400 });
   }
+}
+
+// Bulk delete: DELETE /api/orders?scope=cancelled removes every Cancelled
+// order (admin only). Any other scope is refused.
+export async function DELETE(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (req.nextUrl.searchParams.get("scope") !== "cancelled") {
+    return NextResponse.json(
+      { error: "Only cancelled orders can be bulk-deleted." },
+      { status: 400 }
+    );
+  }
+  const deleted = await deleteAllCancelledOrders();
+  return NextResponse.json({ deleted });
 }

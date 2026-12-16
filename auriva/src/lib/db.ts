@@ -1209,6 +1209,51 @@ export async function updateOrderStatus(id: number, status: OrderStatus): Promis
   return { ...row, items };
 }
 
+// Permanently delete a single order, but ONLY if it is Cancelled.
+// Stock was already restored when the order was cancelled, so deleting
+// a cancelled order must not touch product stock. The status guard is
+// repeated inside the DELETE statements so a status change between the
+// check and the delete can never remove a live order.
+export async function deleteCancelledOrder(
+  id: number
+): Promise<"deleted" | "not_found" | "not_cancelled"> {
+  const db = await ensureDb();
+  const res = await db.execute({ sql: "SELECT status FROM orders WHERE id = ?", args: [id] });
+  const row = res.rows[0];
+  if (!row) return "not_found";
+  if (String(row.status) !== "Cancelled") return "not_cancelled";
+  await db.batch(
+    [
+      {
+        sql: "DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE id = ? AND status = 'Cancelled')",
+        args: [id],
+      },
+      { sql: "DELETE FROM orders WHERE id = ? AND status = 'Cancelled'", args: [id] },
+    ],
+    "write"
+  );
+  return "deleted";
+}
+
+// Permanently delete every Cancelled order (and its items). Returns how
+// many orders were deleted. Non-cancelled orders are never touched.
+export async function deleteAllCancelledOrders(): Promise<number> {
+  const db = await ensureDb();
+  const countRes = await db.execute(
+    "SELECT COUNT(*) as c FROM orders WHERE status = 'Cancelled'"
+  );
+  const count = Number((countRes.rows[0] as Record<string, unknown>)?.c || 0);
+  if (count === 0) return 0;
+  await db.batch(
+    [
+      "DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status = 'Cancelled')",
+      "DELETE FROM orders WHERE status = 'Cancelled'",
+    ],
+    "write"
+  );
+  return count;
+}
+
 export async function recordVisitorEvent(input: {
   visitorId: string;
   eventType: "pageview" | "product_view" | "add_to_cart" | "wishlist" | "checkout_start";
