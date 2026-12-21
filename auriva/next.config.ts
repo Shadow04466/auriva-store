@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+// Sirf `next dev` ke liye: Cloudflare bindings local dev mein available
+// karata hai. Production build/deploy par is ka koi asar nahi.
+initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false, // Remove X-Powered-By: Next.js header

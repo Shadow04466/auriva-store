@@ -8,3 +8,9 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 npm-debug.log*
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
