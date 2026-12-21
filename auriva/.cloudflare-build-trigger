@@ -1,2 +1,1 @@
-Trigger Cloudflare Workers build from cloudflare-test branch (production branch). Previous builds ran from main, which does not contain @opennextjs/cloudflare.
-
+trigger main production build 2026-12-21
