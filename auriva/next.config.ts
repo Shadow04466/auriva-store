@@ -1,13 +1,19 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+// Sirf `next dev` ke liye: Cloudflare bindings local dev mein available
+// karata hai. Production build/deploy par is ka koi asar nahi.
+initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false, // Remove X-Powered-By: Next.js header
 
   images: {
-    // Next.js image optimization ON (was unoptimized:true, which served
-    // full-size JPEGs). Local files are served as AVIF/WebP at the right
-    // size; data-URI / SVG product images bypass the optimizer via
-    // SmartImage and are rendered as plain <img>.
+    // Cloudflare Workers/OpenNext: Next image optimizer /_next/image
+    // product API images par 404 deta hai (verified live 2026-12-21),
+    // jabke /api/product-images direct 200 JPEG deta hai. Is liye
+    // optimizer OFF — images direct serve hongi.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1600],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 600],

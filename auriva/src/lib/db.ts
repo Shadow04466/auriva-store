@@ -45,6 +45,16 @@ function getClient(): Client {
       url: tursoUrl,
       authToken: tursoToken || undefined,
     });
+  } else if (
+    // Cloudflare Workers par local file DB nahi chal sakta (fs available
+    // nahi). Wahan TURSO_DATABASE_URL lazmi hai; warna saaf error do taake
+    // env var missing honay ka pata foran chal jaye.
+    typeof navigator !== "undefined" &&
+    navigator.userAgent === "Cloudflare-Workers"
+  ) {
+    throw new Error(
+      "TURSO_DATABASE_URL env var missing hai. Cloudflare Workers par local file database nahi chalta, Turso ki URL aur TURSO_AUTH_TOKEN set karein."
+    );
   } else {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
